@@ -102,9 +102,8 @@ class AdminController extends Controller
         
         // Tambahkan stok produk
         $quantityToAdd = $request->input('stock');
-        $food->stock = $quantityToAdd;
-        $food->save();
-        
+        $food->stock = $quantityToAdd; // Tambahkan ke stok yang sudah ada
+        $food->save();    
 
         // Tambahkan harga produk
         $priceToAdd = $request->input('price');

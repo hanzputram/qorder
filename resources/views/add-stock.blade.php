@@ -20,8 +20,8 @@
 
 
                 <label for="price" class="mx-4">Harga</label>
-                <input class="rounded-md mb-4 mx-4 border-[#0000005c]" type="text" name="price"
-                value="{{ number_format($food->price,2, "," , ".") }}" step="1000">
+                <input class="rounded-md mb-4 mx-4 border-[#0000005c]" type="number" name="price"
+                value="{{ $food->price }}" step="1000">
                 <div class="flex">
                     <button class="p-2 w-64 mx-4 bg-blue-500 hover:bg-blue-800 rounded-md text-white"
                         type="submit"><span class="hidden lg:block">Update Product</span><span class="lg:hidden text-white">Update</span></button>

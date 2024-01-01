@@ -98,20 +98,20 @@ class CustPageController extends Controller
         $foodIndex = array_search($foodId, array_column($cart, 'id'));
 
         if ($foodIndex !== false) {
-            // Periksa apakah aksi adalah penambahan atau pengurangan
-            if ($action == 'increase') {
-                // Cek apakah penambahan quantity akan melebihi stok
-                if ($cart[$foodIndex]['stock'] < $food->stock) {
-                    // Tambahkan quantity
-                    $cart[$foodIndex]['stock'] += 1;
-                } else {
-                    return redirect()->route('cart')->with('error', 'Maximum stock reached.');
-                }
-            } elseif ($action == 'decrease' && $cart[$foodIndex]['stock'] > 1) {
-                // Kurangi quantity (minimal 1)
-                $cart[$foodIndex]['stock'] -= 1;
-            }
-
+  // Periksa apakah aksi adalah penambahan atau pengurangan
+    if ($action == 'increase') {
+        // Cek apakah penambahan quantity akan melebihi stok
+        if ($cart[$foodIndex]['stock'] < $food->stock) {
+            // Tambahkan quantity
+            $cart[$foodIndex]['stock'] += 1;
+        } else {
+            return redirect()->route('cart')->with('error', 'Maximum stock reached.');
+        }
+    } elseif ($action == 'decrease' && $cart[$foodIndex]['stock'] > 1) {
+        // Kurangi quantity (minimal 1)
+        $cart[$foodIndex]['stock'] -= 1;
+    }
+ 
             // Update harga sesuai dengan quantity yang diubah
             $cart[$foodIndex]['price'] = $food->price * $cart[$foodIndex]['stock'];
 
