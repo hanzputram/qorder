@@ -153,14 +153,31 @@ class CustPageController extends Controller
             return $cartItem->food->price * $cartItem->quantity;
         });
 
-        return response()->json([$cartItem, $totalPrice]);
+        $data['cartItem'] = $cartItem;
+        $data['totalPrice'] = $totalPrice;
+
+        return response()->json($data);
     }
 
     public function postCartData(Request $request)
     {
 
+        Log::info("Tes loggg woy kartini");
         Log::info($request->all());
-    }
+        // Validate the request data
+        $request->validate([
+            'cartData' => 'required|array',
+            'cartData.totalPrice' => 'required|numeric',
+        ]);
 
+        $cartId = $request->cartData['cartItem'][0]['id'];
 
+        // Create a new record in the pesanan table
+        Pesanan::create([
+            'cart_id' => $cartId,
+            'totalPrice' => $request->input('cartData.totalPrice'),
+        ]);
+
+        return response()->json(['message' => 'Pesanan has been saved successfully.']);
     }
+}

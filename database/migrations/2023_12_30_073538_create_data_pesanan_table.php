@@ -16,8 +16,7 @@ return new class extends Migration
             $table->decimal('totalPrice');
             $table->timestamps();
 
-            $table->foreignId('id_meja')->references('id')->on('meja')->onDelete('cascade');
-            $table->foreignId('food_id')->references('id')->on('foods')->onDelete('cascade');
+            $table->foreignId('cart_id')->references('id')->on('cart')->onDelete('cascade');
         });
     }
 

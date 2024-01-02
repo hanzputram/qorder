@@ -159,8 +159,10 @@
                         type: 'GET',
                         dataType: 'json',
                         success: function(data) {
-                            // Handle data yang diterima dari server
-                            console.log('Data keranjang:', data);
+                            console.log('Data keranjang get:', data);
+
+                            // Call postCartData inside the success callback
+                            postCartData(data);
                         },
                         error: function(error) {
                             console.error('Gagal mengambil data keranjang:', error);
@@ -168,7 +170,7 @@
                     });
                 }
 
-                function postCartData(cartItem) {
+                function postCartData(data) {
                     // Gantilah 'url' dengan URL endpoint yang sesuai pada server Anda
                     var url = '/api/pesan'; // Misalnya, '/api/cart' adalah URL endpoint API Anda
 
@@ -177,10 +179,12 @@
                         url: url,
                         type: 'post',
                         dataType: 'json',
-                        data: JSON.stringify({ cartData: cartItem }, { totalPrice: totalPrice }),
+                        data: {
+                            cartData: data
+                        },
                         success: function(data) {
                             // Handle data yang diterima dari server
-                            console.log('Data keranjang:', data);
+                            console.log('Data keranjang postttt:', data);
                         },
                         error: function(error) {
                             console.error('Gagal mengambil data keranjang:', error);
@@ -188,14 +192,9 @@
                     });
                 }
 
-                // Contoh penggunaan
-                getCartData().then(function(cartData, totalPrice) {
-                    postCartData(cartData, totalPrice)
-                    console.log(cartData, totalPrice);
-                }).catch(function(error) {
+                getCartData().catch(function(error) {
                     console.error(error);
                 });
-
             </script>
         </div>
 </body>

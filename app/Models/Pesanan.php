@@ -9,7 +9,12 @@ class Pesanan extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['totalPrice'];
+    protected $fillable = ['cart_id','totalPrice'];
 
     protected $table = 'data_pesanan';
+
+    public function cart()
+    {
+        return $this->belongsTo(Cart::class);
+    }
 }
