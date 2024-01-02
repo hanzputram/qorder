@@ -94,7 +94,7 @@
             <strong>Total Price : Rp. {{ number_format($totalPrice, 2, ',', '.') }}</strong>
             <button id="checkoutButton">Checkout</button>
             <script>
-                // Fungsi untuk menampilkan SweetAlert dengan dua tombol
+                // Fungsi utuk menampilkan SweetAlert dengan dua tombol
                 function showPaymentOptions() {
                     // Definisikan variabel cartItem di sini atau pastikan sudah didefinisikan sebelumnya
                     var cartItem = getCartData(); // Gantilah ini dengan cara Anda mendapatkan data keranjang
