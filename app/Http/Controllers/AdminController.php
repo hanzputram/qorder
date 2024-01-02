@@ -87,11 +87,12 @@ class AdminController extends Controller
     public function addStock(Request $request, $foodId)
     {
         // Validasi request jika diperlukan
-        // dd($request->all());
         $request->validate([
+            'name' => 'required|string',
             'stock' => 'required|integer|min:1', // Sesuaikan dengan aturan validasi Anda
             'price' => 'required|numeric', // Sesuaikan dengan aturan validasi Anda
         ]);
+    // dd($request->all());
 
         // Temukan produk berdasarkan $foodId
         $food = Food::find($foodId);
@@ -101,6 +102,10 @@ class AdminController extends Controller
         }
         
         // Tambahkan stok produk
+        $nameToAdd = $request->input('name');
+        $food->name = $nameToAdd; //
+        $food->save();    
+
         $quantityToAdd = $request->input('stock');
         $food->stock = $quantityToAdd; // Tambahkan ke stok yang sudah ada
         $food->save();    
@@ -126,5 +131,17 @@ class AdminController extends Controller
 
             return view('add-stock', compact('foods'));
     }
+
+    public function processCashPayment(Request $request)
+    {
+        // Ambil data cart dari query parameter
+        $cartData = json_decode($request->input('cartData'), true);
+
+        // Lakukan sesuatu dengan data cart (misalnya, simpan ke database)
+
+        // Redirect atau kembalikan respon sesuai kebutuhan
+        return redirect()->route('dashboard')->with('success', 'Cash payment processed successfully.');
+    }
+    
 }
 

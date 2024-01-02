@@ -10,6 +10,10 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Rubik+Wet+Paint&family=UnifrakturCook:wght@700&display=swap"
         rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@10">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4="
+        crossorigin="anonymous"></script>
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
     @vite('resources/css/app.css')
     <title>Qorder</title>
@@ -31,10 +35,7 @@
                     </p>
                     <ul class="w-[100%] flex relative justify-end space-x-10 font-semibold text-lg py-4">
                         <li>
-                            <a href="#" class="hover:text-indigo-700">Food</a>
-                        </li>
-                        <li>
-                            <a href="#" class="hover:text-indigo-700">Drink</a>
+                            <a href="#" class="hover:text-indigo-700">Contact</a>
                         </li>
                         <li>
                             <a href="/cart" class="text-blue-500 hover:text-indigo-700">Cart</a>
@@ -45,40 +46,44 @@
     </nav>
     <header class="bg-gray-300 dark:bg-gray-800 shadow">
         <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-            <a href="qorder"> <i class='bx bx-left-arrow-alt text-3xl'></i></a>
+            <a href="{{ '/qorder/' . $mejaId }}"> <i class='bx bx-left-arrow-alt text-3xl'></i></a>
         </div>
     </header>
     <div class="bg-white shadow-sm mx-0 my-10 lg:mx-10 p-7 lg:rounded-lg">
-        @foreach ($cart as $item)
+
+        @foreach ($cartItems as $item)
             <div class="w-full border-b-2 grid grid-cols-3 items-center align-middle mx- h-[100px]">
                 <div class="cols-span-1 font-medium">
-                    {{ $item['name'] }}
+                    {{ $item->food->name }}
                 </div>
                 <div class="cols-span-1 font-medium">
-                    <form action="{{ route('cart.update', ['foodId' => $item['id']]) }}" method="POST"
-                        style="display:inline;">
+                    <form action="{{ route('cart.update', ['foodId' => $item->food->id, 'mejaId' => $mejaId]) }}"
+                        method="POST" style="display:inline;">
                         @csrf
                         @method('PUT')
                         <input type="hidden" name="action" value="increase">
+                        <input type="hidden" name="mejaId" value="{{ $mejaId }}">
                         <button type="submit" class="font-bold text-xl mx-3">+</button>
                     </form>
-                    {{ $item['stock'] }}
-                    <form action="{{ route('cart.update', ['foodId' => $item['id']]) }}" method="POST"
-                        style="display:inline;">
+                    {{ $item->quantity }}
+                    <form action="{{ route('cart.update', ['foodId' => $item->food->id, 'mejaId' => $mejaId]) }}"
+                        method="POST" style="display:inline;">
                         @csrf
                         @method('PUT')
                         <input type="hidden" name="action" value="decrease">
+                        <input type="hidden" name="mejaId" value="{{ $mejaId }}">
                         <button type="submit" class="font-extrabold text-xl mx-3">-</button>
                     </form>
                 </div>
                 <div class="col-span-1 font-medium">
-                    Rp. {{ number_format($item['price'], 2, ',', '.') }}
+                    Rp. {{ number_format($item->food->price, 2, ',', '.') }}
                 </div>
                 <div class="col-span-1 ml-[270%] mt-[-27%]">
                     <form action="{{ route('cart.remove') }}" method="POST" style="display:inline;">
                         @csrf
                         @method('DELETE')
-                        <input type="hidden" name="foodId" value="{{ $item['id'] }}">
+                        <input type="hidden" name="foodId" value="{{ $item->food->id }}">
+                        <input type="hidden" name="mejaId" value="{{ $mejaId }}">
                         <button type="submit"><i class='bx bx-trash hover:text-red-500 duration-[0.3s]'></i></button>
                     </form>
                 </div>
@@ -87,6 +92,111 @@
         <div>
             <a href="/qorder">Back To Menu</a>
             <strong>Total Price : Rp. {{ number_format($totalPrice, 2, ',', '.') }}</strong>
+            <button id="checkoutButton">Checkout</button>
+            <script>
+                // Fungsi untuk menampilkan SweetAlert dengan dua tombol
+                function showPaymentOptions() {
+                    // Definisikan variabel cartItem di sini atau pastikan sudah didefinisikan sebelumnya
+                    var cartItem = getCartData(); // Gantilah ini dengan cara Anda mendapatkan data keranjang
+
+                    Swal.fire({
+                        title: 'Pilih metode pembayaran',
+                        showCancelButton: true,
+                        confirmButtonText: 'Cash',
+                        cancelButtonText: 'Online',
+                        reverseButtons: true,
+                        icon: 'question'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            // Pilihan Cash
+                            handlePayment('cash', cartItem);
+                        } else if (result.dismiss === Swal.DismissReason.cancel) {
+                            // Pilihan Online
+                            handlePayment('online', cartItem);
+                        }
+                    });
+                }
+
+                // Fungsi untuk menangani pembayaran
+                function handlePayment(paymentMethod, cartItem) {
+                    // Lakukan sesuatu dengan pilihan pembayaran (misalnya, kirim ke server)
+
+                    // Contoh: Menampilkan SweetAlert tergantung pada metode pembayaran yang dipilih
+                    if (paymentMethod === 'cash') {
+                        // Kirim data keranjang ke console
+                        console.log('Data Keranjang:', JSON.stringify(cartItem));
+
+                        // Tampilkan pesan bahwa pesanan terkirim dan menunggu pembayaran Cash
+                        Swal.fire({
+                            title: 'Pesanan Terkirim!',
+                            text: 'Bayar pesanan anda ketika semua pesanan telah tersaji !',
+                            icon: 'success'
+                        });
+                    } else if (paymentMethod === 'online') {
+                        // Lakukan sesuatu untuk pembayaran online jika diperlukan
+                        // ...
+
+                        // Tampilkan pesan bahwa pesanan terkirim dan dapat dibayar secara online
+                        Swal.fire({
+                            title: 'Pesanan Terkirim!',
+                            text: 'Pesanan Anda telah terkirim dan dapat Anda bayar secara online.',
+                            icon: 'success'
+                        });
+                    }
+                }
+
+                // Event listener untuk tombol Checkout
+                document.getElementById('checkoutButton').addEventListener('click', showPaymentOptions);
+
+                // Fungsi placeholder untuk mendapatkan data keranjang (gantilah sesuai kebutuhan)
+                function getCartData() {
+                    // Gantilah 'url' dengan URL endpoint yang sesuai pada server Anda
+                    var url = '/api/cart'; // Misalnya, '/api/cart' adalah URL endpoint API Anda
+
+                    // Melakukan permintaan AJAX untuk mendapatkan data keranjang
+                    return $.ajax({
+                        url: url,
+                        type: 'GET',
+                        dataType: 'json',
+                        success: function(data) {
+                            // Handle data yang diterima dari server
+                            console.log('Data keranjang:', data);
+                        },
+                        error: function(error) {
+                            console.error('Gagal mengambil data keranjang:', error);
+                        }
+                    });
+                }
+
+                function postCartData(cartItem) {
+                    // Gantilah 'url' dengan URL endpoint yang sesuai pada server Anda
+                    var url = '/api/pesan'; // Misalnya, '/api/cart' adalah URL endpoint API Anda
+
+                    // Melakukan permintaan AJAX untuk mendapatkan data keranjang
+                    return $.ajax({
+                        url: url,
+                        type: 'post',
+                        dataType: 'json',
+                        data: JSON.stringify({ cartData: cartItem }, { totalPrice: totalPrice }),
+                        success: function(data) {
+                            // Handle data yang diterima dari server
+                            console.log('Data keranjang:', data);
+                        },
+                        error: function(error) {
+                            console.error('Gagal mengambil data keranjang:', error);
+                        }
+                    });
+                }
+
+                // Contoh penggunaan
+                getCartData().then(function(cartData, totalPrice) {
+                    postCartData(cartData, totalPrice)
+                    console.log(cartData, totalPrice);
+                }).catch(function(error) {
+                    console.error(error);
+                });
+
+            </script>
         </div>
 </body>
 

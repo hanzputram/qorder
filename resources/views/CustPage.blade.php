@@ -30,13 +30,10 @@
                     </p>
                     <ul class="w-[100%] flex relative justify-end space-x-10 font-semibold text-lg py-4">
                         <li>
-                            <a href="#" class="hover:text-indigo-700">Food</a>
+                            <a href="#" class="hover:text-indigo-700">Contact</a>
                         </li>
                         <li>
-                            <a href="#" class="hover:text-indigo-700">Drink</a>
-                        </li>
-                        <li>
-                            <a href="/cart" class="hover:text-indigo-700">Cart</a>
+                            <a href="{{"/cart/".$mejaId}}" class="hover:text-indigo-700">Cart</a>
                         </li>
                     </ul>
                 </div>
@@ -58,10 +55,12 @@
                     <h5 class="text-sm sm:text-lg pb-2 font-semibold tracking-tight text-gray-900 dark:text-white">
                         Stock : {{ $food->stock }}</h5>
                     <div class="flex items-center justify-between my-2">
-                        <span
-                            class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Rp. {{ number_format($food->price,2, ","  , ".") }}</span>
+                        <span class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Rp.
+                            {{ number_format($food->price, 2, ',', '.') }}</span>
                         <form action="{{ route('cart.add', $food->id) }}" method="POST">
                             @csrf
+                            <input type="hidden" value="{{ $mejaId }}" name="mejaId"/>
+                            <input type="hidden" value="{{ $food->id }}" name="foodId"/>
                             <button type="submit"
                                 class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-3 py-1 sm:py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"><span
                                     class="hidden lg:block">Add

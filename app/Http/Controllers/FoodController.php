@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Food;
+use App\Models\Meja;
 use Illuminate\Http\Request;
 
 class FoodController extends Controller
@@ -13,6 +14,14 @@ class FoodController extends Controller
     {
         return view('create-produk'); // Sesuaikan dengan nama view yang benar
     }
+
+    public function mejaView()
+    {
+        $meja = Meja::all();
+
+        return view('create-meja', compact('meja')); // Sesuaikan dengan nama view yang benar
+    }
+    
 
     public function store(Request $request)
     {
@@ -48,5 +57,20 @@ class FoodController extends Controller
         ]);
 
         return redirect('/products/create')->with('success', 'Product created successfully.');
+    }
+
+    public function meja(Request $request)
+    {
+        $request->validate([
+            'nomor_meja' => 'required|integer'
+        ]);
+        // dd($request->all());
+        
+
+        Meja::create([
+            'nomor_meja' => $request->nomor_meja,
+        ]);
+
+        return redirect('/mejaView')->with('success', 'Product created successfully.');
     }
 }

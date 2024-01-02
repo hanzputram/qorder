@@ -12,12 +12,13 @@
             @csrf
 
             <div class="flex flex-col bg-white shadow-sm mx-0 my-10 lg:mx-10 p-7 lg:rounded-lg">
-                <label for="name" class="font-bold text-xl">{{ $food->name }}</label>
+                <label for="name" class="font-bold text-xl">Name</label>
+                <input class="rounded-md mb-4 mx-4 border-[#0000005c]" type="text" name="name"
+                value="{{ $food->name }}">
 
                 <label for="stock" class="mx-4">Stock</label>
                 <input class="rounded-md mb-4 mx-4 border-[#0000005c]" type="number" name="stock"
                     value="{{ $food->stock }}" min="1">
-
 
                 <label for="price" class="mx-4">Harga</label>
                 <input class="rounded-md mb-4 mx-4 border-[#0000005c]" type="number" name="price"
