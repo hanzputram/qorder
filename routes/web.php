@@ -23,15 +23,13 @@ Route::get('/', function () {
 
 Route::get('/qorder/{id}', [CustPageController::class, 'index'])->name('qorder');
 Route::get('/cart/{mejaId}', [CustPageController::class, 'cart'])->name('cart');
-Route::post('/add-to-cart/{product}', [CustPageController::class, 'addToCart'])->name('cart.add'); 
-Route::put('/cart/{foodId}/{mejaId}', [CustPageController::class, 'qtyupdate'])->name('cart.update'); 
+Route::post('/add-to-cart/{product}', [CustPageController::class, 'addToCart'])->name('cart.add');
+Route::put('/cart/{foodId}/{mejaId}', [CustPageController::class, 'qtyupdate'])->name('cart.update');
 Route::delete('/cart/remove', [CustPageController::class, 'remove'])->name('cart.remove');
 Route::post('/checkout', [CustPageController::class, 'checkout'])->name('checkout');
 
 
-Route::get('/dashboard', function () {
-return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', [AdminController::class, 'dashboard'])->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

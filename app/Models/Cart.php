@@ -15,11 +15,11 @@ class Cart extends Model
         'food_id'
     ];
 
-    public function food()
+    public function foods()
     {
-        return $this->belongsTo(Food::class);
+        return $this->belongsToMany(Food::class, 'cart_items')->withPivot('quantity');
     }
-    
+
     public function meja()
     {
         return $this->belongsTo(Meja::class);

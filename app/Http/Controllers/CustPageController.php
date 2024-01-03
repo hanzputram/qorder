@@ -24,49 +24,45 @@ class CustPageController extends Controller
 
     public function cart(Request $request, $mejaId)
     {
-        $cartItems = Cart::with('food')->where('id_meja', $mejaId)->get();
+        $cartItems = Cart::with('foods')->where('id_meja', $mejaId)->get();
         $mejaId = $mejaId;
 
-        $totalPrice = $cartItems->sum(function ($cartItem) {
-            return $cartItem->food->price * $cartItem->quantity;
+        $totalPrice = collect($cartItems)->sum(function ($cartItem) {
+            return collect($cartItem['foods'])->sum(function ($food) {
+                return $food['pivot']['quantity'] * $food['price'];
+            });
         });
-
         return view('cart', compact('cartItems', 'totalPrice', 'mejaId'));
     }
 
 
+
     public function addToCart(Request $request, $foodId)
     {
-        //dd($request->all());
         $food = Food::find($foodId);
 
         if (!$food) {
             return redirect()->route('qorder')->with('error', 'Food not found.');
         }
 
-        // Ambil id meja dari request (saya asumsikan Anda menyimpan id meja pada request)
         $mejaId = $request->mejaId;
 
-        // Periksa apakah item sudah ada di keranjang
-        $cartItem = Cart::where('id_meja', $mejaId)->where('food_id', $foodId)->first();
+        // Retrieve or create a cart for the specified mejaId
+        $cart = Cart::firstOrCreate(['id_meja' => $mejaId]);
 
-        if ($cartItem && $cartItem->quantity >= $food->stock && $cartItem->quantity !== null) {
-            return back()->with('error', 'Maximuk stock reached');
-        }
+        // Check if the food is already in the cart
+        $cartItem = $cart->foods()->find($foodId);
 
         if ($cartItem) {
-            // Barang sudah ada, tambahkan quantity
-            $cartItem->quantity += 1;
-            $cartItem->save();
+            // If the food is already in the cart, increment the quantity
+            $cart->foods()->updateExistingPivot($foodId, ['quantity' => $cartItem->pivot->quantity + 1]);
         } else {
-            // Barang belum ada, tambahkan ke dalam keranjang
-            $newCartItem = new Cart([
-                'id_meja' => $mejaId,
-                'food_id' => $food->id,
-                'quantity' => 1, // Set quantity ke 1 saat menambahkan barang baru
-            ]);
+            // If the food is not in the cart, attach it with quantity 1
+            $cart->foods()->attach($foodId, ['quantity' => 1]);
+        }
 
-            $newCartItem->save();
+        if ($cartItem && $cartItem->pivot->quantity >= $food->stock) {
+            return back()->with('error', 'Maximum stock reached');
         }
 
         return redirect()->route('qorder', $mejaId)->with('success', 'Food added to cart successfully.');
@@ -77,24 +73,32 @@ class CustPageController extends Controller
         $foodId = $request->input('foodId');
         $mejaId = $request->input('mejaId');
 
-        // Assuming you have a Cart model, fetch the cart item from the database
+        // Assuming you have a Cart model with a "foods" relationship, fetch the cart item from the database
         $cartItem = Cart::where('id_meja', $mejaId)
-            ->where('food_id', $foodId)
+            ->whereHas('foods', function ($query) use ($foodId) {
+                $query->where('food_id', $foodId);
+            })
             ->first();
 
         if ($cartItem) {
-            // Remove the item from the database
-            $cartItem->delete();
+            // Remove the item from the "cart_food" pivot table
+            $cartItem->foods()->detach($foodId);
+
+            // Optional: If you want to delete the cart item when it has no associated foods
+            if ($cartItem->foods->isEmpty()) {
+                $cartItem->delete();
+            }
+
             return redirect()->route('cart', $mejaId)->with('success', 'Food removed from cart successfully.');
         }
 
         return redirect()->route('cart', $mejaId)->with('error', 'Food not found in cart.');
     }
 
+
     public function qtyupdate(Request $request, $foodId)
     {
         $action = $request->input('action');
-
         $mejaId = $request->input('mejaId');
 
         $food = Food::find($foodId);
@@ -103,35 +107,36 @@ class CustPageController extends Controller
             return redirect()->route('qorder')->with('error', 'Food not found.');
         }
 
-        // Assuming you have a Cart model, fetch the cart item from the database
-        $cartItem = Cart::where('id_meja', $mejaId)
-            ->where('food_id', $foodId)
-            ->first();
+        // Assuming you have a Cart model
+        $cart = Cart::where('id_meja', $mejaId)->first();
 
-        if ($cartItem) {
-            // Check if the action is an increase or decrease
-            if ($action == 'increase') {
-                // Check if increasing the quantity will exceed the stock
-                if ($cartItem->quantity < $food->stock) {
-                    // Increase the quantity
-                    $cartItem->quantity += 1;
-                } else {
-                    return redirect()->route('cart', $mejaId)->with('error', 'Maximum stock reached.');
+        if ($cart) {
+            // Get the specific food item from the cart
+            $cartItem = $cart->foods()->where('food_id', $foodId)->first();
+
+            if ($cartItem) {
+                // Check if the action is an increase or decrease
+                if ($action == 'increase') {
+                    // Check if increasing the quantity will exceed the stock
+                    if ($cartItem->pivot->quantity < $food->stock) {
+                        // Increase the quantity
+                        $cartItem->pivot->quantity += 1;
+                    } else {
+                        return redirect()->route('cart', $mejaId)->with('error', 'Maximum stock reached.');
+                    }
+                } elseif ($action == 'decrease' && $cartItem->pivot->quantity > 1) {
+                    // Decrease the quantity (minimum 1)
+                    $cartItem->pivot->quantity -= 1;
                 }
-            } elseif ($action == 'decrease' && $cartItem->quantity > 1) {
-                // Decrease the quantity (minimum 1)
-                $cartItem->quantity -= 1;
+
+                // Save the changes to the pivot table
+                $cartItem->pivot->save();
             }
-
-            // Update the price based on the changed quantity
-            //$cartItem->price = $food->price * $cartItem->quantity;
-
-            // Save the changes to the database
-            $cartItem->save();
         }
 
         return redirect()->route('cart', $mejaId)->with('success', 'Cart updated successfully.');
     }
+
 
     public function checkout(Request $request)
     {

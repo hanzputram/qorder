@@ -51,52 +51,60 @@
     </header>
     <div class="bg-white shadow-sm mx-0 my-10 lg:mx-10 p-7 lg:rounded-lg">
 
-        @foreach ($cartItems as $item)
-            <div class="w-full border-b-2 grid grid-cols-3 items-center align-middle mx- h-[100px]">
-                <div class="cols-span-1 font-medium">
-                    {{ $item->food->name }}
+        @foreach ($cartItems as $cartItem)
+            @foreach ($cartItem->foods as $food)
+                {{-- <p class="p-52">
+                    {{ $cartItem }}
+                </p> --}}
+                <div class="w-full border-b-2 grid grid-cols-3 items-center align-middle mx- h-[100px]">
+                    <div class="cols-span-1 font-medium">
+                        {{ $food->name ? $food->name : '' }}
+                    </div>
+                    <div class="cols-span-1 font-medium">
+                        {{-- {{$food }} --}}
+                        <form
+                            action="{{ route('cart.update', ['foodId' => $food['pivot']['food_id'], 'mejaId' => $mejaId]) }}"
+                            method="POST" style="display:inline;">
+                            @csrf
+                            @method('PUT')
+                            <input type="hidden" name="action" value="increase">
+                            <input type="hidden" name="mejaId" value="{{ $mejaId }}">
+                            <button type="submit" class="font-bold text-xl mx-3">+</button>
+                        </form>
+                        {{ $food['pivot']['quantity'] }}
+                        <form
+                            action="{{ route('cart.update', ['foodId' => $food['pivot']['food_id'], 'mejaId' => $mejaId]) }}"
+                            method="POST" style="display:inline;">
+                            @csrf
+                            @method('PUT')
+                            <input type="hidden" name="action" value="decrease">
+                            <input type="hidden" name="mejaId" value="{{ $mejaId }}">
+                            <button type="submit" class="font-extrabold text-xl mx-3">-</button>
+                        </form>
+                    </div>
+                    <div class="col-span-1 font-medium">
+                        Rp. {{ number_format($food->price, 2, ',', '.') }}
+                    </div>
+                    <div class="col-span-1 ml-[270%] mt-[-27%]">
+                        <form action="{{ route('cart.remove') }}" method="POST" style="display:inline;">
+                            @csrf
+                            @method('DELETE')
+                            <input type="hidden" name="foodId" value="{{ $food['pivot']['food_id'] }}">
+                            <input type="hidden" name="mejaId" value="{{ $mejaId }}">
+                            <button type="submit"><i
+                                    class='bx bx-trash hover:text-red-500 duration-[0.3s]'></i></button>
+                        </form>
+                    </div>
                 </div>
-                <div class="cols-span-1 font-medium">
-                    <form action="{{ route('cart.update', ['foodId' => $item->food->id, 'mejaId' => $mejaId]) }}"
-                        method="POST" style="display:inline;">
-                        @csrf
-                        @method('PUT')
-                        <input type="hidden" name="action" value="increase">
-                        <input type="hidden" name="mejaId" value="{{ $mejaId }}">
-                        <button type="submit" class="font-bold text-xl mx-3">+</button>
-                    </form>
-                    {{ $item->quantity }}
-                    <form action="{{ route('cart.update', ['foodId' => $item->food->id, 'mejaId' => $mejaId]) }}"
-                        method="POST" style="display:inline;">
-                        @csrf
-                        @method('PUT')
-                        <input type="hidden" name="action" value="decrease">
-                        <input type="hidden" name="mejaId" value="{{ $mejaId }}">
-                        <button type="submit" class="font-extrabold text-xl mx-3">-</button>
-                    </form>
-                </div>
-                <div class="col-span-1 font-medium">
-                    Rp. {{ number_format($item->food->price, 2, ',', '.') }}
-                </div>
-                <div class="col-span-1 ml-[270%] mt-[-27%]">
-                    <form action="{{ route('cart.remove') }}" method="POST" style="display:inline;">
-                        @csrf
-                        @method('DELETE')
-                        <input type="hidden" name="foodId" value="{{ $item->food->id }}">
-                        <input type="hidden" name="mejaId" value="{{ $mejaId }}">
-                        <button type="submit"><i class='bx bx-trash hover:text-red-500 duration-[0.3s]'></i></button>
-                    </form>
-                </div>
-            </div>
+            @endforeach
         @endforeach
-        <div>
-            <a href="/qorder">Back To Menu</a>
-            <strong>Total Price : Rp. {{ number_format($totalPrice, 2, ',', '.') }}</strong>
+        <div class="mt-5">
+            <strong class=>Total Price : Rp. {{ number_format($totalPrice, 2, ',', '.') }}</strong>
             <button id="checkoutButton">Checkout</button>
             <script>
                 // Fungsi utuk menampilkan SweetAlert dengan dua tombol
                 function showPaymentOptions() {
-                    // Definisikan variabel cartItem di sini atau pastikan sudah didefinisikan sebelumnya
+                    // Definisikan variabel food di sini atau pastikan sudah didefinisikan sebelumnya
                     var cartItem = getCartData(); // Gantilah ini dengan cara Anda mendapatkan data keranjang
 
                     Swal.fire({
