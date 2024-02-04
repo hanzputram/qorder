@@ -40,6 +40,9 @@
                     <x-nav-link :href="route('meja.view')" :active="request()->routeIs('meja.view')" class="mx-3">
                         {{ __('Meja') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('qrview')" :active="request()->routeIs('qrview')" class="">
+                        {{ __('Qr') }}
+                    </x-nav-link>
                 </div>
             </div>
 

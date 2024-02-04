@@ -10,8 +10,8 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Rubik+Wet+Paint&family=UnifrakturCook:wght@700&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@10">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
     <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4="
         crossorigin="anonymous"></script>
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
@@ -22,6 +22,8 @@
             font-family: 'Libre Caslon Text', serif;
         }
     </style>
+    <script type="text/javascript" src="https://app.sandbox.midtrans.com/snap/snap.js"
+        data-client-key="{{ env('VITE_CLIENT_KEY') }}"></script>
 </head>
 
 <body class="bg-gray-200">
@@ -46,165 +48,142 @@
     </nav>
     <header class="bg-gray-300 dark:bg-gray-800 shadow">
         <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-            <a href="{{ '/qorder/' . $mejaId }}"> <i class='bx bx-left-arrow-alt text-3xl'></i></a>
+            <a href="{{ '/qorder/' . $meja_id }}"> <i class='bx bx-left-arrow-alt text-3xl'></i></a>
         </div>
     </header>
     <div class="bg-white shadow-sm mx-0 my-10 lg:mx-10 p-7 lg:rounded-lg">
+        @foreach ($carts as $item)
+            <div class="w-full border-b-2 grid grid-cols-3 items-center align-middle mx- h-[100px]">
 
-        @foreach ($cartItems as $cartItem)
-            @foreach ($cartItem->foods as $food)
-                {{-- <p class="p-52">
-                    {{ $cartItem }}
-                </p> --}}
-                <div class="w-full border-b-2 grid grid-cols-3 items-center align-middle mx- h-[100px]">
-                    <div class="cols-span-1 font-medium">
-                        {{ $food->name ? $food->name : '' }}
+                <div class="flex flex-col">
+                    <span>
+                        {{ $item->Foods->name ? $item->Foods->name : '' }}
+                    </span>
+                    <div class="flex">
+                        <span class="mr-1">
+                            Status :
+                        </span>
+
+                        <span>
+                            {{ $item->status == 'selesai' ? 'Selesai' : null }}
+                            {{ $item->status == 'process' ? 'Process' : null }}
+                            {{ $item->status == 'pending' ? 'Pending' : null }}
+                        </span>
+
                     </div>
+                </div>
+                @if ($item->status != 'process' && $item->status != 'selesai')
                     <div class="cols-span-1 font-medium">
-                        {{-- {{$food }} --}}
-                        <form
-                            action="{{ route('cart.update', ['foodId' => $food['pivot']['food_id'], 'mejaId' => $mejaId]) }}"
-                            method="POST" style="display:inline;">
+                        <form action="{{ route('cart.update', ['cart_id' => $item->id]) }}" method="POST"
+                            style="display:inline;">
                             @csrf
                             @method('PUT')
                             <input type="hidden" name="action" value="increase">
-                            <input type="hidden" name="mejaId" value="{{ $mejaId }}">
+                            <input type="hidden" name="mejaId" value="{{ $meja_id }}">
                             <button type="submit" class="font-bold text-xl mx-3">+</button>
                         </form>
-                        {{ $food['pivot']['quantity'] }}
-                        <form
-                            action="{{ route('cart.update', ['foodId' => $food['pivot']['food_id'], 'mejaId' => $mejaId]) }}"
-                            method="POST" style="display:inline;">
+                        {{ $item['quantity'] }}
+                        <form action="{{ route('cart.update', ['cart_id' => $item->id]) }}" method="POST"
+                            style="display:inline;">
                             @csrf
                             @method('PUT')
                             <input type="hidden" name="action" value="decrease">
-                            <input type="hidden" name="mejaId" value="{{ $mejaId }}">
+                            <input type="hidden" name="mejaId" value="{{ $meja_id }}">
                             <button type="submit" class="font-extrabold text-xl mx-3">-</button>
                         </form>
                     </div>
-                    <div class="col-span-1 font-medium">
-                        Rp. {{ number_format($food->price, 2, ',', '.') }}
-                    </div>
+                @endif
+                <div class="col-span-1 font-medium">
+                    Rp. {{ number_format($item->Foods->price, 2, ',', '.') }}
+                </div>
+                @if ($item->status != 'process' && $item->status != 'selesai')
                     <div class="col-span-1 ml-[270%] mt-[-27%]">
-                        <form action="{{ route('cart.remove') }}" method="POST" style="display:inline;">
+                        <form action="{{ route('cart.remove', ['cart_id' => $item->id]) }}" method="POST"
+                            style="display:inline;">
                             @csrf
                             @method('DELETE')
-                            <input type="hidden" name="foodId" value="{{ $food['pivot']['food_id'] }}">
-                            <input type="hidden" name="mejaId" value="{{ $mejaId }}">
+                            <input type="hidden" name="meja_id" value="{{ $meja_id }}">
                             <button type="submit"><i
                                     class='bx bx-trash hover:text-red-500 duration-[0.3s]'></i></button>
                         </form>
                     </div>
-                </div>
-            @endforeach
+                @endif
+            </div>
         @endforeach
-        <div class="mt-5">
-            <strong class=>Total Price : Rp. {{ number_format($totalPrice, 2, ',', '.') }}</strong>
-            <button id="checkoutButton">Checkout</button>
-            <script>
-                // Fungsi utuk menampilkan SweetAlert dengan dua tombol
-                function showPaymentOptions() {
-                    // Definisikan variabel food di sini atau pastikan sudah didefinisikan sebelumnya
-                    var cartItem = getCartData(); // Gantilah ini dengan cara Anda mendapatkan data keranjang
 
-                    Swal.fire({
-                        title: 'Pilih metode pembayaran',
-                        showCancelButton: true,
-                        confirmButtonText: 'Cash',
-                        cancelButtonText: 'Online',
-                        reverseButtons: true,
-                        icon: 'question'
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                            // Pilihan Cash
-                            handlePayment('cash', cartItem);
-                        } else if (result.dismiss === Swal.DismissReason.cancel) {
-                            // Pilihan Online
-                            handlePayment('online', cartItem);
-                        }
-                    });
-                }
+        @if (count($carts) != 0)
+            <div class="mt-5 flex justify-between">
+                <strong class=>Total Price : Rp. {{ number_format($total_price, 2, ',', '.') }}</strong>
+                <button id="checkoutButton"
+                    class="bg-blue-700 px-3 py-2 text-white font-semibold rounded-lg text-sm">Checkout</button>
+            </div>
+        @else
+            <span>Silakan Pesan Terlebih Dahulu</span>
+        @endif
 
-                // Fungsi untuk menangani pembayaran
-                function handlePayment(paymentMethod, cartItem) {
-                    // Lakukan sesuatu dengan pilihan pembayaran (misalnya, kirim ke server)
-
-                    // Contoh: Menampilkan SweetAlert tergantung pada metode pembayaran yang dipilih
-                    if (paymentMethod === 'cash') {
-                        // Kirim data keranjang ke console
-                        console.log('Data Keranjang:', JSON.stringify(cartItem));
-
-                        // Tampilkan pesan bahwa pesanan terkirim dan menunggu pembayaran Cash
-                        Swal.fire({
-                            title: 'Pesanan Terkirim!',
-                            text: 'Bayar pesanan anda ketika semua pesanan telah tersaji !',
-                            icon: 'success'
-                        });
-                    } else if (paymentMethod === 'online') {
-                        // Lakukan sesuatu untuk pembayaran online jika diperlukan
-                        // ...
-
-                        // Tampilkan pesan bahwa pesanan terkirim dan dapat dibayar secara online
-                        Swal.fire({
-                            title: 'Pesanan Terkirim!',
-                            text: 'Pesanan Anda telah terkirim dan dapat Anda bayar secara online.',
-                            icon: 'success'
-                        });
-                    }
-                }
-
-                // Event listener untuk tombol Checkout
-                document.getElementById('checkoutButton').addEventListener('click', showPaymentOptions);
-
-                // Fungsi placeholder untuk mendapatkan data keranjang (gantilah sesuai kebutuhan)
-                function getCartData() {
-                    // Gantilah 'url' dengan URL endpoint yang sesuai pada server Anda
-                    var url = '/api/cart'; // Misalnya, '/api/cart' adalah URL endpoint API Anda
-
-                    // Melakukan permintaan AJAX untuk mendapatkan data keranjang
-                    return $.ajax({
-                        url: url,
-                        type: 'GET',
-                        dataType: 'json',
-                        success: function(data) {
-                            console.log('Data keranjang get:', data);
-
-                            // Call postCartData inside the success callback
-                            postCartData(data);
-                        },
-                        error: function(error) {
-                            console.error('Gagal mengambil data keranjang:', error);
-                        }
-                    });
-                }
-
-                function postCartData(data) {
-                    // Gantilah 'url' dengan URL endpoint yang sesuai pada server Anda
-                    var url = '/api/pesan'; // Misalnya, '/api/cart' adalah URL endpoint API Anda
-
-                    // Melakukan permintaan AJAX untuk mendapatkan data keranjang
-                    return $.ajax({
-                        url: url,
-                        type: 'post',
-                        dataType: 'json',
-                        data: {
-                            cartData: data
-                        },
-                        success: function(data) {
-                            // Handle data yang diterima dari server
-                            console.log('Data keranjang postttt:', data);
-                        },
-                        error: function(error) {
-                            console.error('Gagal mengambil data keranjang:', error);
-                        }
-                    });
-                }
-
-                getCartData().catch(function(error) {
-                    console.error(error);
-                });
-            </script>
-        </div>
 </body>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script type="text/javascript">
+    const ButtonCheckOut = document.getElementById('checkoutButton');
+
+
+    ButtonCheckOut.addEventListener('click', () => {
+        Swal.fire({
+            title: "Pilih Pembayaran",
+            text: "Pilih Pembayaran Dengan Tepat",
+            icon: "warning",
+            showCancelButton: true,
+            cancelButtonColor: "#1500ff",
+            confirmButtonColor: "#00ab14",
+            cancelButtonText: "Pembayaran Digital",
+            confirmButtonText: "Cash"
+        }).then((result) => {
+            if (result.isConfirmed) {
+
+                var cartData = {!! json_encode($carts) !!};
+                var meja_id = {{ $meja_id }};
+                var url = '/api/pesanan/set';
+                const formData = new FormData();
+
+                formData.append('cart[]', JSON.stringify(cartData));
+                formData.append('meja_id', meja_id);
+                formData.append('pembayaran', 'cash');
+                axios.post(url, formData).then(res => {
+                    if (res.data.success) {
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 300);
+                    }
+                });
+
+            }
+            if (result.isDismissed) {
+
+                var url = '/api/pay';
+                const formData = new FormData();
+                var cartData = {!! json_encode($carts) !!};
+                var meja_id = {{ $meja_id }};
+                formData.append('cart[]', JSON.stringify(cartData));
+                formData.append('status_pembayaran', 'online');
+                formData.append('meja_id', meja_id);
+
+                axios.post(url, formData).then(res => {
+                    snap.pay(res.data.token, {
+                        onSuccess: function(result) {
+                            var url = '/api/pesanan/set';
+                            axios.post(url, formData).then(res => {
+                                if (res.data.success) {
+                                    setTimeout(() => {
+                                        window.location.reload();
+                                    }, 300);
+                                }
+                            });
+                        },
+                    })
+                });
+            }
+        });
+    })
+</script>
 
 </html>

@@ -11,12 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('data_pesanan', function (Blueprint $table) {
-            $table->id();
-            $table->decimal('totalPrice');
-            $table->timestamps();
-
-            $table->foreignId('cart_id')->references('id')->on('cart')->onDelete('cascade');
+        Schema::table('cart', function (Blueprint $table) {
+            $table->enum('status', ['selesai', 'pending', 'process'])->default('pending');
         });
     }
 
@@ -25,6 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('data_pesanan');
+        Schema::table('cart', function (Blueprint $table) {
+            $table->dropColumn('status');
+        });
     }
 };

@@ -11,17 +11,20 @@ class Cart extends Model
     protected $table = 'cart';
     protected $fillable = [
         'quantity',
-        'id_meja',
-        'food_id'
+        'meja_id',
+        'food_id',
+        'status'
     ];
 
-    public function foods()
+    protected $with = ['Foods'];
+
+    public function Foods()
     {
-        return $this->belongsToMany(Food::class, 'cart_items')->withPivot('quantity');
+        return $this->hasOne(Food::class, 'id', 'food_id');
     }
 
-    public function meja()
-    {
-        return $this->belongsTo(Meja::class);
-    }
+    // public function meja()
+    // {
+    //     return $this->belongsTo(Meja::class);
+    // }
 }

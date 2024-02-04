@@ -17,7 +17,7 @@ class FoodController extends Controller
 
     public function mejaView()
     {
-        $meja = Meja::all();
+        $meja = Meja::latest()->get();
 
         return view('create-meja', compact('meja')); // Sesuaikan dengan nama view yang benar
     }
@@ -27,6 +27,7 @@ class FoodController extends Controller
     {
         $request->validate([
             'name' => 'required|string',
+            'deskripsi' => 'required|string',
             'stock' => 'required|integer', // Sesuaikan dengan nama elemen formulir yang benar
             'price' => 'required|numeric',
             'picture' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048', // Sesuaikan dengan nama elemen formulir yang benar
@@ -51,6 +52,7 @@ class FoodController extends Controller
 
         Food::create([
             'name' => $request->name,
+            'deskripsi' => $request->deskripsi,
             'stock' => $request->stock, // Sesuaikan dengan nama kolom yang benar pada tabel
             'price' => $request->price,
             'picture' => $picturePath,
@@ -71,6 +73,6 @@ class FoodController extends Controller
             'nomor_meja' => $request->nomor_meja,
         ]);
 
-        return redirect('/mejaView')->with('success', 'Product created successfully.');
+        return redirect('/mejaView')->with('success', 'Meja created successfully.');
     }
 }

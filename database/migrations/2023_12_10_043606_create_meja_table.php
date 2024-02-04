@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('meja', function (Blueprint $table) {
             $table->id();
-            $table->integer('nomor_meja');
+            $table->integer('nomor_meja')->unique();
             $table->timestamps();
         });
     }

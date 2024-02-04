@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('picture');
             $table->string('name');
+            $table->string('deskripsi');
             $table->integer('stock');
             $table->decimal('price');
             $table->timestamps();

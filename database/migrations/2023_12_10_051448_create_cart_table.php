@@ -13,10 +13,9 @@ return new class extends Migration
     {
         Schema::create('cart', function (Blueprint $table) {
             $table->id();
-            $table->integer('quantity');
             $table->timestamps();
-    
-            $table->foreignId('id_meja')->references('id')->on('meja')->onDelete('cascade');
+            $table->integer('quantity')->default(1);
+            $table->foreignId('meja_id')->references('id')->on('meja')->onDelete('cascade');
             $table->foreignId('food_id')->references('id')->on('foods')->onDelete('cascade');
         });
     }

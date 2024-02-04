@@ -106,6 +106,10 @@ class AdminController extends Controller
         $food->name = $nameToAdd; //
         $food->save();
 
+        $deskripsiToAdd = $request->input('deskripsi');
+        $food->deskripsi = $deskripsiToAdd; //
+        $food->save();
+
         $quantityToAdd = $request->input('stock');
         $food->stock = $quantityToAdd; // Tambahkan ke stok yang sudah ada
         $food->save();
@@ -145,11 +149,11 @@ class AdminController extends Controller
 
     public function dashboard()
     {
-        // Retrieve all Pesanans with their related Carts
-        $pesanans = Pesanan::with('cart.food')->get();
+        // Retrieve all Pesanans with their related Carts and Foods
+        $pemesanan = Pesanan::with('Detail')->latest()->get();
 
-        // Now each Pesanan in $pesanans has its related Cart loaded
-
-        return view('dashboard', compact('pesanans'));
+        return view('dashboard', [
+            'pemesanan' => $pemesanan
+        ]);
     }
 }

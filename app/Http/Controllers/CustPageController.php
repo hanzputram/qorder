@@ -5,184 +5,169 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Food;
-use App\Models\Order;
 use App\Models\Meja;
 use App\Models\Cart;
 use App\Models\Pesanan;
+use App\Models\PesananDetail;
 use Illuminate\Support\Facades\Log;
 
 class CustPageController extends Controller
 {
     public function index($mejaId)
     {
-        $mejas = Meja::where('id', $mejaId)->firstOrFail();
+        $mejas = Meja::where('nomor_meja', $mejaId)->first();
+        if (!isset($mejas)) {
+            return abort(404, "MEJA TIDAK TERSEDIA");
+        }
         $foods = Food::all();
-        $mejaId = $mejaId;
-        return view('CustPage', compact('foods', 'mejas', 'mejaId'));
+        return view('CustPage', [
+            'foods' => $foods,
+            'mejas' => $mejas,
+            'mejaId' => $mejaId
+        ]);
+    }
+
+    public function detail($mejaId, $foodId)
+    {
+        $mejas = Meja::where('nomor_meja', $mejaId)->first();
+        if (!isset($mejas)) {
+            return abort(404, "MEJA TIDAK TERSEDIA");
+        }
+
+
+
+        $food = Food::where('id', $foodId)->first();
+        return view('detail-makanan', [
+            'food' => $food,
+            'mejas' => $mejas,
+            'mejaId' => $mejaId
+        ]);
     }
 
 
     public function cart(Request $request, $mejaId)
     {
-        $cartItems = Cart::with('foods')->where('id_meja', $mejaId)->get();
-        $mejaId = $mejaId;
+        $dataCart = Cart::where('meja_id', $mejaId)->with('Foods')->get();
+        $TOTAL_PRICE = 0;
+        foreach ($dataCart as $item) {
+            $TOTAL_PRICE = $TOTAL_PRICE + ($item->Foods->price * $item->quantity);
+        }
+        $cartJson = json_decode($dataCart);
 
-        $totalPrice = collect($cartItems)->sum(function ($cartItem) {
-            return collect($cartItem['foods'])->sum(function ($food) {
-                return $food['pivot']['quantity'] * $food['price'];
-            });
-        });
-        return view('cart', compact('cartItems', 'totalPrice', 'mejaId'));
+        return view('cart', [
+            'carts' => $dataCart,
+            'meja_id' => $mejaId,
+            'total_price' =>  (int) $TOTAL_PRICE,
+        ]);
     }
 
 
 
     public function addToCart(Request $request, $foodId)
     {
-        $food = Food::find($foodId);
-
-        if (!$food) {
-            return redirect()->route('qorder')->with('error', 'Food not found.');
+        $food = Food::where('id', $foodId)->first();
+        if (!isset($food)) {
+            return redirect()->route('qorder', ['id' => $request->meja_id])->with('error', 'Food not found.');
         }
 
-        $mejaId = $request->mejaId;
-
-        // Retrieve or create a cart for the specified mejaId
-        $cart = Cart::firstOrCreate(['id_meja' => $mejaId]);
-
-        // Check if the food is already in the cart
-        $cartItem = $cart->foods()->find($foodId);
-
-        if ($cartItem) {
-            // If the food is already in the cart, increment the quantity
-            $cart->foods()->updateExistingPivot($foodId, ['quantity' => $cartItem->pivot->quantity + 1]);
+        $req = $request->all();
+        $dataCartItem = Cart::where([
+            'food_id' => $req['food_id'],
+            'meja_id' => $req['meja_id']
+        ])->first();
+        if (isset($dataCartItem) && $dataCartItem['status'] != 'selesai' && $dataCartItem['status'] != 'process') {
+            $dataCartItem->update([
+                'quantity' => $dataCartItem->quantity + 1,
+            ]);
         } else {
-            // If the food is not in the cart, attach it with quantity 1
-            $cart->foods()->attach($foodId, ['quantity' => 1]);
+            Cart::create([
+                'meja_id' => $req['meja_id'],
+                'food_id' => $req['food_id'],
+                'status' => 'pending'
+            ]);
         }
-
-        if ($cartItem && $cartItem->pivot->quantity >= $food->stock) {
-            return back()->with('error', 'Maximum stock reached');
-        }
-
-        return redirect()->route('qorder', $mejaId)->with('success', 'Food added to cart successfully.');
+        return redirect()->route('cart', ['meja_id' => $req['meja_id']]);
     }
 
-    public function remove(Request $request)
+    public function remove(Request $request, $food_id)
     {
-        $foodId = $request->input('foodId');
-        $mejaId = $request->input('mejaId');
-
-        // Assuming you have a Cart model with a "foods" relationship, fetch the cart item from the database
-        $cartItem = Cart::where('id_meja', $mejaId)
-            ->whereHas('foods', function ($query) use ($foodId) {
-                $query->where('food_id', $foodId);
-            })
-            ->first();
-
-        if ($cartItem) {
-            // Remove the item from the "cart_food" pivot table
-            $cartItem->foods()->detach($foodId);
-
-            // Optional: If you want to delete the cart item when it has no associated foods
-            if ($cartItem->foods->isEmpty()) {
-                $cartItem->delete();
-            }
-
-            return redirect()->route('cart', $mejaId)->with('success', 'Food removed from cart successfully.');
+        $cart = Cart::find($food_id);
+        $req = $request->all();
+        if (!isset($cart)) {
+            return redirect()->route('cart', ['meja_id' => $req['meja_id']]);
         }
-
-        return redirect()->route('cart', $mejaId)->with('error', 'Food not found in cart.');
+        if ($cart->delete()) return redirect()->route('cart', $req['meja_id'])->with('success', 'Item In Cart Has Been Deleted !!!');
     }
 
 
-    public function qtyupdate(Request $request, $foodId)
+    public function qtyupdate(Request $request, $id)
     {
         $action = $request->input('action');
         $mejaId = $request->input('mejaId');
 
-        $food = Food::find($foodId);
-
-        if (!$food) {
-            return redirect()->route('qorder')->with('error', 'Food not found.');
+        $cart = Cart::find($id);
+        if (!isset($cart)) {
+            return redirect()->route('cart', ['meja_id' => $mejaId]);
         }
 
-        // Assuming you have a Cart model
-        $cart = Cart::where('id_meja', $mejaId)->first();
+        if ($cart->quantity > $cart->Foods->stock) {
+            $cart->quantity = $cart->Foods->stock;
+            $cart->save();
+            toastr()->error('Stock Product Kurang Tidak Bisa Memenuhi Quantity', "PERINGATAN");
+            return redirect()->route('cart', ['meja_id' => $mejaId]);
+        }
 
-        if ($cart) {
-            // Get the specific food item from the cart
-            $cartItem = $cart->foods()->where('food_id', $foodId)->first();
+        if ($action == 'increase') {
+            $cart->quantity = $cart->quantity + 1;
+            $cart->save();
+        }
 
-            if ($cartItem) {
-                // Check if the action is an increase or decrease
-                if ($action == 'increase') {
-                    // Check if increasing the quantity will exceed the stock
-                    if ($cartItem->pivot->quantity < $food->stock) {
-                        // Increase the quantity
-                        $cartItem->pivot->quantity += 1;
-                    } else {
-                        return redirect()->route('cart', $mejaId)->with('error', 'Maximum stock reached.');
-                    }
-                } elseif ($action == 'decrease' && $cartItem->pivot->quantity > 1) {
-                    // Decrease the quantity (minimum 1)
-                    $cartItem->pivot->quantity -= 1;
-                }
+        if ($action == 'decrease') {
+            if ($cart->quantity <= 1) {
+                $cart->delete();
+                return redirect()->route('cart', ['meja_id' => $mejaId])->with('success', 'Cart updated successfully.');
+            }
+            $cart->quantity = $cart->quantity - 1;
+            $cart->save();
+        }
 
-                // Save the changes to the pivot table
-                $cartItem->pivot->save();
+
+
+        if (!$cart) {
+            return redirect()->route('cart', ['meja_id' => $mejaId])->with('error', 'Food not found.');
+        }
+
+        return redirect()->route('cart', ['meja_id' => $mejaId])->with('success', 'Cart updated successfully.');
+    }
+
+
+    public function pesananSet(Request $request)
+    {
+        $req['cart'] = json_decode($request['cart'][0], true);
+
+        $pesanan = Pesanan::create([
+            'meja_id' => $request['meja_id'],
+            'status_pemesanan' => 'process',
+            'status_pembayaran' => $request['pembayaran'],
+        ]);
+
+        foreach ($req['cart'] as $item) {
+            if ($item['status'] != 'process' && $item['status'] != 'selesai') {
+
+                PesananDetail::create([
+                    'cart_id' => $item['id'],
+                    'pesanan_id' => $pesanan['id']
+                ]);
+
+                $cart = Cart::find($item['id']);
+                $food = Food::find($item['foods']['id']);
+                $food->stock = $food->stock - $item['quantity'];
+                $cart->status = 'process';
+                $food->save();
+                $cart->save();
             }
         }
 
-        return redirect()->route('cart', $mejaId)->with('success', 'Cart updated successfully.');
-    }
-
-
-    public function checkout(Request $request)
-    {
-        // Dapatkan metode pembayaran dari query string
-        $paymentMethod = $request->query('method', 'cash');
-
-        // Lakukan sesuatu berdasarkan metode pembayaran yang dipilih
-        // Misalnya, menyimpan pesanan ke database atau mengarahkan ke halaman pembayaran
-
-        return redirect()->route('payment');
-    }
-
-    public function getCartData()
-    {
-        // Ambil data keranjang dari database
-        $cartItem = Cart::all(); // Sesuaikan dengan model dan struktur tabel Anda
-
-        $totalPrice = $cartItem->sum(function ($cartItem) {
-            return $cartItem->food->price * $cartItem->quantity;
-        });
-
-        $data['cartItem'] = $cartItem;
-        $data['totalPrice'] = $totalPrice;
-
-        return response()->json($data);
-    }
-
-    public function postCartData(Request $request)
-    {
-
-        Log::info("Tes loggg woy kartini");
-        Log::info($request->all());
-        // Validate the request data
-        $request->validate([
-            'cartData' => 'required|array',
-            'cartData.totalPrice' => 'required|numeric',
-        ]);
-
-        $cartId = $request->cartData['cartItem'][0]['id'];
-
-        // Create a new record in the pesanan table
-        Pesanan::create([
-            'cart_id' => $cartId,
-            'totalPrice' => $request->input('cartData.totalPrice'),
-        ]);
-
-        return response()->json(['message' => 'Pesanan has been saved successfully.']);
+        return response()->json(['success' => true, 200]);
     }
 }

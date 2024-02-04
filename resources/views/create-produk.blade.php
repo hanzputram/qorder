@@ -12,6 +12,9 @@
             <label class="mx-4" for="name">Name:</label>
             <input class="rounded-md mb-4 mx-4 border-[#0000005c]" id="name" type="text" name="name" required>
 
+            <label class="mx-4" for="name">Deskripsi:</label>
+            <input class="rounded-md mb-4 mx-4 border-[#0000005c]" id="deskripsi" type="text" name="deskripsi" required>
+
             <label class="mx-4" for="picture">Picture:</label>
             <input
                 class="mb-4 mx-4 file:p-2 file:border-none file:rounded-md  file:bg-blue-500 file:text-white file:cursor-pointer hover:file:bg-blue-800 file:transition-[0.5s]"

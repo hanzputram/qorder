@@ -4,7 +4,9 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FoodController;
+use App\Http\Controllers\PesananController;
 use App\Http\Controllers\CustPageController;
+use App\Http\Controllers\QRController;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,29 +23,43 @@ Route::get('/', function () {
     return view('auth.login');
 });
 
-Route::get('/qorder/{id}', [CustPageController::class, 'index'])->name('qorder');
-Route::get('/cart/{mejaId}', [CustPageController::class, 'cart'])->name('cart');
-Route::post('/add-to-cart/{product}', [CustPageController::class, 'addToCart'])->name('cart.add');
-Route::put('/cart/{foodId}/{mejaId}', [CustPageController::class, 'qtyupdate'])->name('cart.update');
-Route::delete('/cart/remove', [CustPageController::class, 'remove'])->name('cart.remove');
-Route::post('/checkout', [CustPageController::class, 'checkout'])->name('checkout');
+Route::middleware('guest')->group(
+    function () {
+        Route::get('/qorder/{id}', [CustPageController::class, 'index'])->name('qorder');
+        Route::get('/detail/qorder/{mejaId}/{foodId}', [CustPageController::class, 'detail'])->name('qorders');
+        Route::get('/cart/{meja_id}', [CustPageController::class, 'cart'])->name('cart');
+        Route::post('/add-to-cart/{product}', [CustPageController::class, 'addToCart'])->name('cart.add');
+        Route::put('/cart/{cart_id}', [CustPageController::class, 'qtyupdate'])->name('cart.update');
+        Route::delete('/cart/remove/{cart_id}', [CustPageController::class, 'remove'])->name('cart.remove');
+        Route::post('/checkout', [CustPageController::class, 'checkout'])->name('checkout');
+    }
+);
 
 
 Route::get('/dashboard', [AdminController::class, 'dashboard'])->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/pesanan/{id}/set', [PesananController::class, 'setStatus'])->middleware(['auth'])->name('set.pesanan');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    Route::get('/products/create', [FoodController::class, 'create'])->name('products.create');
-    Route::post('/products/store', [FoodController::class, 'store'])->name('products.store');
-    Route::get('/mejaView', [FoodController::class, 'mejaView'])->name('meja.view');
-    Route::post('/mejaCreate', [FoodController::class, 'meja'])->name('meja.create');
-    Route::get('/addstock', [AdminController::class, 'stock'])->name('add.stock');
-    Route::post('/foods/{id}/addstock', [AdminController::class, 'addStock'])->name('update.stocks');
-    Route::delete('/foods/{id}', [AdminController::class, 'destroy'])->name('foods.destroy');
-    Route::get('/foods/search', [AdminController::class, 'search'])->name('foods.search');
-    Route::get('/admin/process-cash-payment', [AdminController::class, 'processCashPayment'])->name('admin.processCashPayment');
+    Route::middleware('CheckAdminRole:Pelayan')->group(function () {
+        Route::get('/qrview', [QRController::class, 'view'])->name('qrview');
+        Route::get('/generate-qr-code', [QRController::class, 'generateQRCode'])->name('qr');
+    });
+    Route::middleware('CheckAdminRole:Dapur')->group(function () {
+        Route::get('/products/create', [FoodController::class, 'create'])->name('products.create');
+        Route::post('/products/store', [FoodController::class, 'store'])->name('products.store');
+        Route::get('/addstock', [AdminController::class, 'stock'])->name('add.stock');
+        Route::post('/foods/{id}/addstock', [AdminController::class, 'addStock'])->name('update.stocks');
+        Route::delete('/foods/{id}', [AdminController::class, 'destroy'])->name('foods.destroy');
+        Route::get('/foods/search', [AdminController::class, 'search'])->name('foods.search');
+    });
+    Route::middleware('CheckAdminRole:Kasir')->group(function () {
+        Route::get('/mejaView', [FoodController::class, 'mejaView'])->name('meja.view');
+        Route::post('/mejaCreate', [FoodController::class, 'meja'])->name('meja.create');
+        Route::get('/admin/process-cash-payment', [AdminController::class, 'processCashPayment'])->name('admin.processCashPayment');
+    });
 });
 
 

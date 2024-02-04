@@ -33,7 +33,7 @@
                             <a href="#" class="hover:text-indigo-700">Contact</a>
                         </li>
                         <li>
-                            <a href="{{"/cart/".$mejaId}}" class="hover:text-indigo-700">Cart</a>
+                            <a href="{{ '/cart/' . $mejaId }}" class="hover:text-indigo-700">Cart</a>
                         </li>
                     </ul>
                 </div>
@@ -42,9 +42,40 @@
     {{-- Card --}}
     <div class="grid grid-cols-4 sm:grid-cols-8 md:grid-cols-12">
         @foreach ($foods as $food)
+            @if ($food->stock > 0)            
             <div
                 class="col-span-2 md:col-span-3 sm:max-w-sm bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700 m-5">
+            <a href="{{ '/detail/qorder/' . $mejaId . '/' . $food->id }}">
+                <img class="p-8 rounded-lg" src="{{ url($food->picture) }}" alt="product image" />
+            </a>
+            <div class="px-5 pb-2">
                 <a href="#">
+                    <h5 class="text-sm sm:text-lg pb-2 font-semibold tracking-tight text-gray-900 dark:text-white">
+                        {{ $food->name }}</h5>
+                </a>
+                <h5 class="text-sm sm:text-lg pb-2 font-semibold tracking-tight text-gray-900 dark:text-white">
+                    Stock : {{ $food->stock }}</h5>
+                <div class="flex items-center justify-between my-2">
+                    <span class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Rp.
+                        {{ number_format($food->price, 2, ',', '.') }}</span>
+                    <form action="{{ route('cart.add', $food->id) }}" method="POST">
+                        @csrf
+                        <input type="hidden" value="{{ $mejaId }}" name="meja_id" />
+                        <input type="hidden" value="{{ $food->id }}" name="food_id" />
+                            <button type="submit"
+                                class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-3 py-1 sm:py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                            <span class="hidden lg:block">Add
+                                to cart
+                            </span>
+                            <span class="lg:hidden text-white text-lg font-bold">+</span></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        @else
+            <div
+                class="col-span-2 relative md:col-span-3 sm:max-w-sm bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700 m-5">
+                <a href="{{ '/detail/qorder/' . $mejaId . '/' . $food->id }}">
                     <img class="p-8 rounded-lg" src="{{ url($food->picture) }}" alt="product image" />
                 </a>
                 <div class="px-5 pb-2">
@@ -59,16 +90,22 @@
                             {{ number_format($food->price, 2, ',', '.') }}</span>
                         <form action="{{ route('cart.add', $food->id) }}" method="POST">
                             @csrf
-                            <input type="hidden" value="{{ $mejaId }}" name="mejaId"/>
-                            <input type="hidden" value="{{ $food->id }}" name="foodId"/>
-                            <button type="submit"
-                                class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-3 py-1 sm:py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"><span
-                                    class="hidden lg:block">Add
-                                    to cart</span><span class="lg:hidden text-white text-lg font-bold">+</span></button>
+                            <input type="hidden" value="{{ $mejaId }}" name="meja_id" />
+                            <input type="hidden" value="{{ $food->id }}" name="food_id" />
+                                <button type="submit"
+                                    class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-3 py-1 sm:py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800" disabled>
+                                <span class="hidden lg:block">Add
+                                    to cart
+                                </span>
+                                <span class="lg:hidden text-white text-lg font-bold">+</span></button>
                         </form>
                     </div>
                 </div>
+                <div class="w-[100%] h-[100%] rounded-lg absolute top-0 z-10 bg-[#454545aa] ">
+
+                </div>
             </div>
+        @endif
         @endforeach
     </div>
 </body>

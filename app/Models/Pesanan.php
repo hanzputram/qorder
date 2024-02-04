@@ -9,12 +9,14 @@ class Pesanan extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['cart_id','totalPrice'];
+    protected $fillable = [
+        'meja_id',
+        'status_pemesanan',
+        'status_pembayaran'
+    ];
 
-    protected $table = 'data_pesanan';
-
-    public function cart()
+    public function Detail()
     {
-        return $this->belongsTo(Cart::class);
+        return $this->hasMany(PesananDetail::class, 'pesanan_id', 'id');
     }
 }
