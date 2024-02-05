@@ -7,7 +7,6 @@
     </x-slot>
     @php
         $i = 1;
-        $harTot = 0;
     @endphp
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
@@ -35,11 +34,12 @@
                                     <span>Total Pemabayaran : </span>
                                     <span>
                                         @php
+                                            $harTot = 0;
                                             for ($a = 0; $a < count($item['Detail']); $a++) {
-                                                $harTot = $harTot + (int) $item['Detail'][$a]['Cart']['Foods']['price'] * (int) $item['Detail'][$a]['Cart']['quantity'];
+                                            $harTot = $harTot + (int) $item['Detail'][$a]['Cart']['Foods']['price'] * (int) $item['Detail'][$a]['Cart']['quantity'];
                                             }
                                         @endphp
-                                        {{  number_format($harTot, 2, ',', '.') }}
+                                        {{ number_format($harTot, 2, ',', '.') }}
                                         {{-- @for ($a = 0; $a < count($item['Detail']); $a++)
                                             {{ $harTot = $harTot + (int) $item['Detail'][$a]['Cart']['Foods']['price'] * (int) $item['Detail'][0]['Cart']['quantity'] }}
                                         @endfor --}}
@@ -60,12 +60,12 @@
                                     </div>
                                     <div class="flex justify-between">
                                         <span>Harga Produk : </span>
-                                        <span>{{ number_format( (int)$el->cart->foods->price, 2, ',','.') }}</span>
+                                        <span>{{ number_format((int) $el->cart->foods->price, 2, ',', '.') }}</span>
                                     </div>
                                     <div class="h-[1px] bg-gray-400 w-full my-3"></div>
                                 @endforeach
                                 {{-- <div class="h-[2px] bg-black w-full my-3"></div> --}}
-                                @if ($item->status_pemesanan != 'selesai')
+                                @if ($item->status_pemesanan != 'expired')
                                     <div class="flex justify-end">
                                         <a href="{{ route('set.pesanan', ['id' => $item->id]) }}">
                                             <button

@@ -47,10 +47,13 @@ class CustPageController extends Controller
 
     public function cart(Request $request, $mejaId)
     {
-        $dataCart = Cart::where('meja_id', $mejaId)->with('Foods')->get();
+        $dataCart = Cart::where('meja_id', $mejaId)
+            ->where('status', '!=',  'expired')->get();
         $TOTAL_PRICE = 0;
         foreach ($dataCart as $item) {
-            $TOTAL_PRICE = $TOTAL_PRICE + ($item->Foods->price * $item->quantity);
+            if($item['status'] == 'pending'){
+                $TOTAL_PRICE = $TOTAL_PRICE + ($item->Foods->price * $item->quantity);
+            }
         }
         $cartJson = json_decode($dataCart);
 
@@ -69,12 +72,13 @@ class CustPageController extends Controller
         if (!isset($food)) {
             return redirect()->route('qorder', ['id' => $request->meja_id])->with('error', 'Food not found.');
         }
-
         $req = $request->all();
         $dataCartItem = Cart::where([
             'food_id' => $req['food_id'],
-            'meja_id' => $req['meja_id']
+            'meja_id' => $req['meja_id'],
+            'status' => 'pending'
         ])->first();
+
         if (isset($dataCartItem) && $dataCartItem['status'] != 'selesai' && $dataCartItem['status'] != 'process') {
             $dataCartItem->update([
                 'quantity' => $dataCartItem->quantity + 1,
@@ -110,7 +114,7 @@ class CustPageController extends Controller
             return redirect()->route('cart', ['meja_id' => $mejaId]);
         }
 
-        if ($cart->quantity > $cart->Foods->stock) {
+        if ($cart->quantity >= $cart->Foods->stock) {
             $cart->quantity = $cart->Foods->stock;
             $cart->save();
             toastr()->error('Stock Product Kurang Tidak Bisa Memenuhi Quantity', "PERINGATAN");
@@ -148,19 +152,20 @@ class CustPageController extends Controller
         $pesanan = Pesanan::create([
             'meja_id' => $request['meja_id'],
             'status_pemesanan' => 'process',
-            'status_pembayaran' => $request['pembayaran'],
+            'status_pembayaran' => $request['status_pembayaran'],
         ]);
 
         foreach ($req['cart'] as $item) {
             if ($item['status'] != 'process' && $item['status'] != 'selesai') {
-
+                $cart = Cart::find($item['id']);
+                
                 PesananDetail::create([
                     'cart_id' => $item['id'],
                     'pesanan_id' => $pesanan['id']
                 ]);
 
-                $cart = Cart::find($item['id']);
                 $food = Food::find($item['foods']['id']);
+
                 $food->stock = $food->stock - $item['quantity'];
                 $cart->status = 'process';
                 $food->save();

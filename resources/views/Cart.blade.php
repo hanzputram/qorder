@@ -147,7 +147,7 @@
 
                 formData.append('cart[]', JSON.stringify(cartData));
                 formData.append('meja_id', meja_id);
-                formData.append('pembayaran', 'cash');
+                formData.append('status_pembayaran', 'cash');
                 axios.post(url, formData).then(res => {
                     if (res.data.success) {
                         setTimeout(() => {
@@ -155,7 +155,7 @@
                         }, 300);
                     }
                 });
-
+                
             }
             if (result.isDismissed) {
 
@@ -163,20 +163,19 @@
                 const formData = new FormData();
                 var cartData = {!! json_encode($carts) !!};
                 var meja_id = {{ $meja_id }};
+
                 formData.append('cart[]', JSON.stringify(cartData));
                 formData.append('status_pembayaran', 'online');
                 formData.append('meja_id', meja_id);
-
+                
                 axios.post(url, formData).then(res => {
                     snap.pay(res.data.token, {
                         onSuccess: function(result) {
                             var url = '/api/pesanan/set';
                             axios.post(url, formData).then(res => {
-                                if (res.data.success) {
                                     setTimeout(() => {
                                         window.location.reload();
                                     }, 300);
-                                }
                             });
                         },
                     })
