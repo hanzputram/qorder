@@ -20,4 +20,14 @@ class PesananDetail extends Model
     {
         return $this->hasOne(Cart::class, 'id', 'cart_id');
     }
+
+    public function pesanan()
+    {
+        return $this->belongsTo(Pesanan::class);
+    }
+
+    public function laporan()
+    {
+        return $this->hasMany(Laporan::class);
+    }
 }

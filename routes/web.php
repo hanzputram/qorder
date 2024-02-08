@@ -7,6 +7,7 @@ use App\Http\Controllers\FoodController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\CustPageController;
 use App\Http\Controllers\QRController;
+use Illuminate\Routing\RouteRegistrar;
 
 /*
 |--------------------------------------------------------------------------
@@ -59,6 +60,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/mejaView', [FoodController::class, 'mejaView'])->name('meja.view');
         Route::post('/mejaCreate', [FoodController::class, 'meja'])->name('meja.create');
         Route::get('/admin/process-cash-payment', [AdminController::class, 'processCashPayment'])->name('admin.processCashPayment');
+        Route::get('/LaporanView', [AdminController::class, 'laporan'])->name('laporan');
     });
 });
 

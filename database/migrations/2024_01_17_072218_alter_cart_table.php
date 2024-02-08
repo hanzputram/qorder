@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('cart', function (Blueprint $table) {
-            $table->enum('status', ['selesai', 'pending', 'process', 'expired'])->default('pending');
+            $table->enum('status', ['selesai', 'pending', 'process', 'expired', 'riwayat'])->default('pending');
         });
     }
 

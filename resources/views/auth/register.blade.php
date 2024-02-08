@@ -6,7 +6,7 @@
         <div>
             <x-input-label for="name" :value="__('Name')" />
             <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required
-                autofocus autocomplete="name" />
+                autofocus autocomplete="off" />
             <x-input-error :messages="$errors->get('name')" class="mt-2" />
         </div>
         <div>
@@ -23,7 +23,7 @@
         <div class="mt-4">
             <x-input-label for="email" :value="__('Email')" />
             <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')"
-                required autocomplete="username" />
+                required autocomplete="off" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
@@ -48,12 +48,12 @@
         </div>
 
         <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm font-bold text-white hover:text-gray-600 rounded-md focus:outline-none "
+            <a class="underline text-sm font-bold text-black hover:text-gray-600 rounded-md focus:outline-none "
                 href="{{ route('login') }}">
                 {{ __('Already registered?') }}
             </a>
 
-            <x-primary-button class="ml-4">
+            <x-primary-button class="ml-4 text-white">
                 {{ __('Register') }}
             </x-primary-button>
         </div>

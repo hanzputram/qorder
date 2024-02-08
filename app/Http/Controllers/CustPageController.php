@@ -51,7 +51,7 @@ class CustPageController extends Controller
             ->where('status', '!=',  'expired')->get();
         $TOTAL_PRICE = 0;
         foreach ($dataCart as $item) {
-            if($item['status'] == 'pending'){
+            if ($item['status'] == 'pending') {
                 $TOTAL_PRICE = $TOTAL_PRICE + ($item->Foods->price * $item->quantity);
             }
         }
@@ -79,10 +79,13 @@ class CustPageController extends Controller
             'status' => 'pending'
         ])->first();
 
+
         if (isset($dataCartItem) && $dataCartItem['status'] != 'selesai' && $dataCartItem['status'] != 'process') {
-            $dataCartItem->update([
-                'quantity' => $dataCartItem->quantity + 1,
-            ]);
+            $dataCartItem->quantity =  $dataCartItem->quantity + 1;
+            if ($food->stock <= $dataCartItem->quantity) {
+                $dataCartItem->quantity =  $dataCartItem->quantity - 1;
+            }
+            $dataCartItem->save();
         } else {
             Cart::create([
                 'meja_id' => $req['meja_id'],
@@ -158,7 +161,7 @@ class CustPageController extends Controller
         foreach ($req['cart'] as $item) {
             if ($item['status'] != 'process' && $item['status'] != 'selesai') {
                 $cart = Cart::find($item['id']);
-                
+
                 PesananDetail::create([
                     'cart_id' => $item['id'],
                     'pesanan_id' => $pesanan['id']

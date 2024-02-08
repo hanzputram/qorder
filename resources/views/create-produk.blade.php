@@ -10,10 +10,12 @@
         @csrf
         <div class="flex flex-col bg-white shadow-sm mx-0 my-10 lg:mx-10 p-7 lg:rounded-lg">
             <label class="mx-4" for="name">Name:</label>
-            <input class="rounded-md mb-4 mx-4 border-[#0000005c]" id="name" type="text" name="name" required>
+            <input class="rounded-md mb-4 mx-4 border-[#0000005c]" id="name" type="text" name="name"
+                autocomplete="off" required>
 
             <label class="mx-4" for="name">Deskripsi:</label>
-            <input class="rounded-md mb-4 mx-4 border-[#0000005c]" id="deskripsi" type="text" name="deskripsi" required>
+            <input class="rounded-md mb-4 mx-4 border-[#0000005c]" id="deskripsi" type="text" name="deskripsi"
+                autocomplete="off" required>
 
             <label class="mx-4" for="picture">Picture:</label>
             <input
@@ -24,7 +26,7 @@
 
             <label class="mx-4" for="price">Price:</label>
             <input class="rounded-md mb-4 mx-4 border-[#0000005c]" id="price" type="number" name="price"
-                step="1000" required>
+                step="1000" min="1000" autocomplete="off" required>
 
             <button class="p-2 w-64 mx-4 bg-blue-500 rounded-md text-white hover:bg-blue-800 transition-[0.5s]"
                 type="submit">Add Product</button>

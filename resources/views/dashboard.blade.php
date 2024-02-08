@@ -36,7 +36,7 @@
                                         @php
                                             $harTot = 0;
                                             for ($a = 0; $a < count($item['Detail']); $a++) {
-                                            $harTot = $harTot + (int) $item['Detail'][$a]['Cart']['Foods']['price'] * (int) $item['Detail'][$a]['Cart']['quantity'];
+                                                $harTot = $harTot + (int) $item['Detail'][$a]['Cart']['Foods']['price'] * (int) $item['Detail'][$a]['Cart']['quantity'];
                                             }
                                         @endphp
                                         {{ number_format($harTot, 2, ',', '.') }}

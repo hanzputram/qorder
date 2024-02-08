@@ -19,4 +19,6 @@ class Pesanan extends Model
     {
         return $this->hasMany(PesananDetail::class, 'pesanan_id', 'id');
     }
+
+    
 }

@@ -43,6 +43,9 @@
                     <x-nav-link :href="route('qrview')" :active="request()->routeIs('qrview')" class="">
                         {{ __('Qr') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('laporan')" :active="request()->routeIs('laporan')" class="mx-3">
+                        {{ __('Laporan') }}
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -141,6 +144,15 @@
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('products.create')">
                     {{ __('Create') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('meja.view')">
+                    {{ __('Meja') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('qrview')">
+                    {{ __('Qr') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('laporan')">
+                    {{ __('Laporan') }}
                 </x-responsive-nav-link>
             </div>
         </div>

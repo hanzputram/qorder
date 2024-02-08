@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Food;
+use App\Models\Laporan;
 use App\Models\Pesanan;
 
 class AdminController extends Controller
@@ -154,6 +155,17 @@ class AdminController extends Controller
 
         return view('dashboard', [
             'pemesanan' => $pemesanan
+        ]);
+    }
+
+
+    public function laporan()
+    {
+        // Retrieve all Pesanans with their related Carts and Foods
+        $laporan = Laporan::with('Detail')->latest()->get();
+
+        return view('laporan', [
+            'pemesanan' => $laporan
         ]);
     }
 }
