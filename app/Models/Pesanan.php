@@ -15,10 +15,8 @@ class Pesanan extends Model
         'status_pembayaran'
     ];
 
-    public function Detail()
+    public function DEtail() // Updated method name to details
     {
         return $this->hasMany(PesananDetail::class, 'pesanan_id', 'id');
     }
-
-    
 }

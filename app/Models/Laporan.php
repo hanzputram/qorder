@@ -17,15 +17,16 @@ class Laporan extends Model
         'cart_id'
     ];
 
-    protected $table = "laporan";
-
-    public function Detail()
-    {
-        return $this->hasMany(PesananDetail::class, 'pesanan_id', 'id');
-    }
+    protected $table = "laporans";
 
     public function pesanan()
     {
         return $this->belongsTo(Pesanan::class);
     }
+
+    public function Detail()
+    {
+        return $this->hasMany(PesananDetail::class);
+    }
+
 }

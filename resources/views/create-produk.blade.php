@@ -26,7 +26,7 @@
 
             <label class="mx-4" for="price">Price:</label>
             <input class="rounded-md mb-4 mx-4 border-[#0000005c]" id="price" type="number" name="price"
-                step="1000" min="1000" autocomplete="off" required>
+                a min="1000" autocomplete="off" required>
 
             <button class="p-2 w-64 mx-4 bg-blue-500 rounded-md text-white hover:bg-blue-800 transition-[0.5s]"
                 type="submit">Add Product</button>

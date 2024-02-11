@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FoodController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\CustPageController;
+use App\Http\Controllers\QRCodeController;
 use App\Http\Controllers\QRController;
 use Illuminate\Routing\RouteRegistrar;
 
@@ -17,7 +18,7 @@ use Illuminate\Routing\RouteRegistrar;
 | Here is where you can register web routes for your application. These
 | routes are loaded by the RouteServiceProvider and all of them will
 | be assigned to the "web" middleware group. Make something great!
-|
+|\q
 */
 
 Route::get('/', function () {
@@ -45,8 +46,8 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::middleware('CheckAdminRole:Pelayan')->group(function () {
-        Route::get('/qrview', [QRController::class, 'view'])->name('qrview');
-        Route::get('/generate-qr-code', [QRController::class, 'generateQRCode'])->name('qr');
+        Route::get('/create-qrcode', [QRCodeController::class, 'showForm'])->name('qrview');
+        Route::post('/generate-qrcode', [QRCodeController::class, 'generateQRCode'])->name('generate-qrcode');
     });
     Route::middleware('CheckAdminRole:Dapur')->group(function () {
         Route::get('/products/create', [FoodController::class, 'create'])->name('products.create');
@@ -54,7 +55,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/addstock', [AdminController::class, 'stock'])->name('add.stock');
         Route::post('/foods/{id}/addstock', [AdminController::class, 'addStock'])->name('update.stocks');
         Route::delete('/foods/{id}', [AdminController::class, 'destroy'])->name('foods.destroy');
-        Route::get('/foods/search', [AdminController::class, 'search'])->name('foods.search');
     });
     Route::middleware('CheckAdminRole:Kasir')->group(function () {
         Route::get('/mejaView', [FoodController::class, 'mejaView'])->name('meja.view');

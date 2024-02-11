@@ -1,12 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex h-[30%]">
-            <form action="{{ route('foods.search') }}" method="GET">
-                <input type="text" class="rounded-md relative justify-center items-center border-[#00000000]"
-                    name="query" placeholder="Search...">
-                <button type="submit"
-                    class="bg-blue-500 hover:bg-blue-800 duration-[0.3s] p-2 rounded-lg ml-2 text-white">Search</button>
-            </form>
         </div>
     </x-slot>
     @foreach ($foods as $food)
@@ -28,7 +22,7 @@
 
                 <label for="price" class="mx-4">Harga</label>
                 <input class="rounded-md mb-4 mx-4 border-[#0000005c]" type="number" name="price"
-                    value="{{ $food->price }}" min="1000" step="1000">
+                    value="{{ $food->price }}" min="1000">
                 <div class="flex">
                     <button class="p-2 w-64 mx-4 bg-blue-500 hover:bg-blue-800 rounded-md text-white"
                         type="submit"><span class="hidden lg:block">Update Product</span><span

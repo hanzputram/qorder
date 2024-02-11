@@ -11,12 +11,13 @@ class PesananDetail extends Model
 
     protected $fillable = [
         'pesanan_id',
-        'cart_id'
+        'cart_id',
+        'quantity' // Adding quantity to the fillable attributes
     ];
 
-    protected $with = ['Cart'];
+    protected $with = ['cart']; // Updated method name to cart
 
-    public function Cart()
+    public function cart() // Updated method name to cart
     {
         return $this->hasOne(Cart::class, 'id', 'cart_id');
     }

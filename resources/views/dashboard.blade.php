@@ -40,9 +40,6 @@
                                             }
                                         @endphp
                                         {{ number_format($harTot, 2, ',', '.') }}
-                                        {{-- @for ($a = 0; $a < count($item['Detail']); $a++)
-                                            {{ $harTot = $harTot + (int) $item['Detail'][$a]['Cart']['Foods']['price'] * (int) $item['Detail'][0]['Cart']['quantity'] }}
-                                        @endfor --}}
                                     </span>
                                 </div>
                                 <div class="h-[1px] bg-gray-400 w-full my-3"></div>
@@ -65,7 +62,7 @@
                                     <div class="h-[1px] bg-gray-400 w-full my-3"></div>
                                 @endforeach
                                 {{-- <div class="h-[2px] bg-black w-full my-3"></div> --}}
-                                @if ($item->status_pemesanan != 'expired')
+                                @if ($item->status_pemesanan != 'expired' && $item->status_pemesanan != 'riwayat')
                                     <div class="flex justify-end">
                                         <a href="{{ route('set.pesanan', ['id' => $item->id]) }}">
                                             <button

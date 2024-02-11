@@ -28,11 +28,13 @@
                     <p class="qorder1 w-[100%] h-[100%] relative left-[-15px] py-2 text-4xl font-light">
                         Qorder
                     </p>
-                    <ul class="w-[100%] flex relative justify-end space-x-10 font-semibold text-lg py-4">
+                    <ul class="w-[100%] flex relative justify-end space-x-10 font-semibold text-lg my-auto">
                         <li>
-                            <a href="#" class="hover:text-indigo-700">Contact</a>
+
+                            <input id="searchInput" type="text" placeholder="Search..."
+                                class="rounded-md border-gray-300 focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
                         </li>
-                        <li>
+                        <li class="my-1">
                             <a href="{{ '/cart/' . $mejaId }}" class="hover:text-indigo-700">Cart</a>
                         </li>
                     </ul>
@@ -42,72 +44,95 @@
     {{-- Card --}}
     <div class="grid grid-cols-4 sm:grid-cols-8 md:grid-cols-12">
         @foreach ($foods as $food)
-            @if ($food->stock > 0)            
-            <div
-                class="col-span-2 md:col-span-3 sm:max-w-sm bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700 m-5">
-            <a href="{{ '/detail/qorder/' . $mejaId . '/' . $food->id }}">
-                <img class="p-8 rounded-lg" src="{{ url($food->picture) }}" alt="product image" />
-            </a>
-            <div class="px-5 pb-2">
-                <a href="#">
-                    <h5 class="text-sm sm:text-lg pb-2 font-semibold tracking-tight text-gray-900 dark:text-white">
-                        {{ $food->name }}</h5>
-                </a>
-                <h5 class="text-sm sm:text-lg pb-2 font-semibold tracking-tight text-gray-900 dark:text-white">
-                    Stock : {{ $food->stock }}</h5>
-                <div class="flex items-center justify-between my-2">
-                    <span class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Rp.
-                        {{ number_format($food->price, 2, ',', '.') }}</span>
-                    <form action="{{ route('cart.add', $food->id) }}" method="POST">
-                        @csrf
-                        <input type="hidden" value="{{ $mejaId }}" name="meja_id" />
-                        <input type="hidden" value="{{ $food->id }}" name="food_id" />
-                            <button type="submit"
-                                class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-3 py-1 sm:py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
-                            <span class="hidden lg:block">Add
-                                to cart
-                            </span>
-                            <span class="lg:hidden text-white text-lg font-bold">+</span></button>
-                    </form>
-                </div>
-            </div>
-        </div>
-        @else
-            <div
-                class="col-span-2 relative md:col-span-3 sm:max-w-sm bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700 m-5">
-                <a href="{{ '/detail/qorder/' . $mejaId . '/' . $food->id }}">
-                    <img class="p-8 rounded-lg" src="{{ url($food->picture) }}" alt="product image" />
-                </a>
-                <div class="px-5 pb-2">
-                    <a href="#">
-                        <h5 class="text-sm sm:text-lg pb-2 font-semibold tracking-tight text-gray-900 dark:text-white">
-                            {{ $food->name }}</h5>
+            @if ($food->stock > 0)
+                <div
+                    class="col-span-2 md:col-span-3 sm:max-w-sm bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700 m-5">
+                    <a href="{{ '/detail/qorder/' . $mejaId . '/' . $food->id }}">
+                        <img class="p-8 rounded-lg" src="{{ url($food->picture) }}" alt="product image" />
                     </a>
-                    <h5 class="text-sm sm:text-lg pb-2 font-semibold tracking-tight text-gray-900 dark:text-white">
-                        Stock : {{ $food->stock }}</h5>
-                    <div class="flex items-center justify-between my-2">
-                        <span class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Rp.
-                            {{ number_format($food->price, 2, ',', '.') }}</span>
-                        <form action="{{ route('cart.add', $food->id) }}" method="POST">
-                            @csrf
-                            <input type="hidden" value="{{ $mejaId }}" name="meja_id" />
-                            <input type="hidden" value="{{ $food->id }}" name="food_id" />
+                    <div class="px-5 pb-2">
+                        <a href="#">
+                            <h5
+                                class="text-sm sm:text-lg pb-2 font-semibold tracking-tight text-gray-900 dark:text-white">
+                                {{ $food->name }}</h5>
+                        </a>
+                        <h5 class="text-sm sm:text-lg pb-2 font-semibold tracking-tight text-gray-900 dark:text-white">
+                            Stock : {{ $food->stock }}</h5>
+                        <div class="flex items-center justify-between my-2">
+                            <span class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Rp.
+                                {{ number_format($food->price, 2, ',', '.') }}</span>
+                            <form action="{{ route('cart.add', $food->id) }}" method="POST">
+                                @csrf
+                                <input type="hidden" value="{{ $mejaId }}" name="meja_id" />
+                                <input type="hidden" value="{{ $food->id }}" name="food_id" />
                                 <button type="submit"
-                                    class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-3 py-1 sm:py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800" disabled>
-                                <span class="hidden lg:block">Add
-                                    to cart
-                                </span>
-                                <span class="lg:hidden text-white text-lg font-bold">+</span></button>
-                        </form>
+                                    class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-3 py-1 sm:py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                                    <span class="hidden lg:block">Add
+                                        to cart
+                                    </span>
+                                    <span class="lg:hidden text-white text-lg font-bold">+</span></button>
+                            </form>
+                        </div>
                     </div>
                 </div>
-                <div class="w-[100%] h-[100%] rounded-lg absolute top-0 z-10 bg-[#454545aa] ">
+            @else
+                <div
+                    class="col-span-2 relative md:col-span-3 sm:max-w-sm bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700 m-5">
+                    <a href="{{ '/detail/qorder/' . $mejaId . '/' . $food->id }}">
+                        <img class="p-8 rounded-lg" src="{{ url($food->picture) }}" alt="product image" />
+                    </a>
+                    <div class="px-5 pb-2">
+                        <a href="#">
+                            <h5
+                                class="text-sm sm:text-lg pb-2 font-semibold tracking-tight text-gray-900 dark:text-white">
+                                {{ $food->name }}</h5>
+                        </a>
+                        <h5 class="text-sm sm:text-lg pb-2 font-semibold tracking-tight text-gray-900 dark:text-white">
+                            Stock : {{ $food->stock }}</h5>
+                        <div class="flex items-center justify-between my-2">
+                            <span class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Rp.
+                                {{ number_format($food->price, 2, ',', '.') }}</span>
+                            <form action="{{ route('cart.add', $food->id) }}" method="POST">
+                                @csrf
+                                <input type="hidden" value="{{ $mejaId }}" name="meja_id" />
+                                <input type="hidden" value="{{ $food->id }}" name="food_id" />
+                                <button type="submit"
+                                    class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-3 py-1 sm:py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+                                    disabled>
+                                    <span class="hidden lg:block">Add
+                                        to cart
+                                    </span>
+                                    <span class="lg:hidden text-white text-lg font-bold">+</span></button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="w-[100%] h-[100%] rounded-lg absolute top-0 z-10 bg-[#454545aa] ">
 
+                    </div>
                 </div>
-            </div>
-        @endif
+            @endif
         @endforeach
     </div>
+    <script>
+        // Function to filter food items based on search query
+        function filterFoods(query) {
+            const foodCards = document.querySelectorAll('.col-span-2');
+            foodCards.forEach(card => {
+                const foodName = card.querySelector('h5').textContent.toLowerCase();
+                if (foodName.includes(query.toLowerCase())) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Event listener for search input
+        document.getElementById('searchInput').addEventListener('input', function(event) {
+            const query = event.target.value.trim();
+            filterFoods(query);
+        });
+    </script>
 </body>
 
 </html>

@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Food;
 use App\Models\Laporan;
 use App\Models\Pesanan;
+use Illuminate\Support\Carbon;
 
 class AdminController extends Controller
 {
@@ -124,19 +125,6 @@ class AdminController extends Controller
         return redirect()->route('add.stock')->with('success', 'Stok produk berhasil ditambahkan.');
     }
 
-    public function search(Request $request)
-    {
-        $query = $request->input('query');
-
-        // Lakukan pencarian dengan menggunakan query
-        $foods = Food::where('name', 'like', '%' . $query . '%')
-            ->orWhere('stock', 'like', '%' . $query . '%')
-            ->orWhere('price', 'like', '%' . $query . '%')
-            ->get();
-
-        return view('add-stock', compact('foods'));
-    }
-
     public function processCashPayment(Request $request)
     {
         // Ambil data cart dari query parameter
@@ -151,21 +139,30 @@ class AdminController extends Controller
     public function dashboard()
     {
         // Retrieve all Pesanans with their related Carts and Foods
-        $pemesanan = Pesanan::with('Detail')->latest()->get();
+        $pemesanan = Pesanan::with('Detail')
+            ->whereNotIn('status_pemesanan', ['riwayat'])
+            ->latest()
+            ->get();
 
         return view('dashboard', [
             'pemesanan' => $pemesanan
         ]);
     }
 
-
-    public function laporan()
+    public function laporan(Request $request)
     {
         // Retrieve all Pesanans with their related Carts and Foods
-        $laporan = Laporan::with('Detail')->latest()->get();
-
-        return view('laporan', [
-            'pemesanan' => $laporan
-        ]);
+        $laporanQuery = Pesanan::with('Detail')->whereNotIn('status_pemesanan', ['expired']);
+    
+        // Filter by date
+        if ($request->has('date')) {
+            $laporanQuery->whereDate('created_at', $request->date);
+        }
+    
+        // Sort by date and paginate the query
+        $pemesanan = $laporanQuery->latest()->paginate(10);
+    
+        return view('laporan', compact('pemesanan'));
     }
+    
 }
