@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('meja_id')->references('id')->on('meja')->onDelete('cascade');
             $table->enum('status_pemesanan', ['selesai', 'process','expired','riwayat']);
             $table->enum('status_pembayaran', ['cash', 'online']);
+            $table->string('catatan')->nullable();
             $table->timestamps();
         });
     }

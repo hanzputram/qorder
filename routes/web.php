@@ -45,23 +45,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    Route::middleware('CheckAdminRole:Pelayan')->group(function () {
-        Route::get('/create-qrcode', [QRCodeController::class, 'showForm'])->name('qrview');
-        Route::post('/generate-qrcode', [QRCodeController::class, 'generateQRCode'])->name('generate-qrcode');
-    });
-    Route::middleware('CheckAdminRole:Dapur')->group(function () {
-        Route::get('/products/create', [FoodController::class, 'create'])->name('products.create');
-        Route::post('/products/store', [FoodController::class, 'store'])->name('products.store');
-        Route::get('/addstock', [AdminController::class, 'stock'])->name('add.stock');
-        Route::post('/foods/{id}/addstock', [AdminController::class, 'addStock'])->name('update.stocks');
-        Route::delete('/foods/{id}', [AdminController::class, 'destroy'])->name('foods.destroy');
-    });
-    Route::middleware('CheckAdminRole:Kasir')->group(function () {
-        Route::get('/mejaView', [FoodController::class, 'mejaView'])->name('meja.view');
-        Route::post('/mejaCreate', [FoodController::class, 'meja'])->name('meja.create');
-        Route::get('/admin/process-cash-payment', [AdminController::class, 'processCashPayment'])->name('admin.processCashPayment');
-        Route::get('/LaporanView', [AdminController::class, 'laporan'])->name('laporan');
-    });
+    Route::get('/create-qrcode', [QRCodeController::class, 'showForm'])->name('qrview');
+    Route::post('/generate-qrcode', [QRCodeController::class, 'generateQRCode'])->name('generate-qrcode');
+    Route::get('/products/create', [FoodController::class, 'create'])->name('products.create');
+    Route::post('/products/store', [FoodController::class, 'store'])->name('products.store');
+    Route::get('/addstock', [AdminController::class, 'stock'])->name('add.stock');
+    Route::post('/foods/{id}/addstock', [AdminController::class, 'addStock'])->name('update.stocks');
+    Route::delete('/foods/{id}', [AdminController::class, 'destroy'])->name('foods.destroy');
+
+    Route::get('/mejaView', [FoodController::class, 'mejaView'])->name('meja.view');
+    Route::post('/mejaCreate', [FoodController::class, 'meja'])->name('meja.create');
+    Route::get('/admin/process-cash-payment', [AdminController::class, 'processCashPayment'])->name('admin.processCashPayment');
+    Route::get('/LaporanView', [AdminController::class, 'laporan'])->name('laporan');
 });
 
 

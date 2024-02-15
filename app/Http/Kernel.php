@@ -70,4 +70,10 @@ class Kernel extends HttpKernel
         'CheckAdminRole' => \App\Http\Middleware\CheckAdminRole::class,
     ];
 
+    protected $routeMiddleware = [
+        // Other middleware entries...
+        'CheckAdminRole' => \App\Http\Middleware\CheckAdminRole::class,
+    ];
+    
+
 }

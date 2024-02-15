@@ -14,10 +14,11 @@ return new class extends Migration
         Schema::create('cart', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
-            $table->integer('quantity')->default(1);
+            $table->integer('quantity')->nullable()->default(1); // Make quantity nullable again
             $table->foreignId('meja_id')->references('id')->on('meja')->onDelete('cascade');
             $table->foreignId('food_id')->references('id')->on('foods')->onDelete('cascade');
         });
+        
     }
 
     /**

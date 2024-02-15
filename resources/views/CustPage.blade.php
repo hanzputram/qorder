@@ -34,8 +34,13 @@
                             <input id="searchInput" type="text" placeholder="Search..."
                                 class="rounded-md border-gray-300 focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
                         </li>
-                        <li class="my-1">
-                            <a href="{{ '/cart/' . $mejaId }}" class="hover:text-indigo-700">Cart</a>
+                        <li class="my-1 relative">
+                            <a href="{{ '/cart/' . $mejaId }}" class="hover:text-indigo-700 relative">
+                                Cart @if ($cartItemCount > 0)
+                                    <span
+                                        class="bg-red-500 rounded-full w-6 h-6 text-white text-xs flex items-center justify-center absolute top-0 right-0 transform translate-x-4 -translate-y-1/2">{{ $cartItemCount }}</span>
+                                @endif
+                            </a>
                         </li>
                     </ul>
                 </div>

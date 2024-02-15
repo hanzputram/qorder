@@ -12,8 +12,4 @@ class Food extends Model
     protected $fillable = ['name', 'deskripsi', 'stock', 'price', 'picture'];
     protected $table = "foods";
 
-    // public function carts()
-    // {
-    //     return $this->belongsToMany(Cart::class, 'cart_items')->withPivot('quantity');
-    // }
 }

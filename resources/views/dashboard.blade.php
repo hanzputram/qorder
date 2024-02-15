@@ -31,7 +31,11 @@
                                     <span>{{ $item->status_pembayaran }}</span>
                                 </div>
                                 <div class="flex justify-between">
-                                    <span>Total Pemabayaran : </span>
+                                    <span>Catatan : </span>
+                                    <span>{{ $item->catatan }}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Total Pembayaran : </span>
                                     <span>
                                         @php
                                             $harTot = 0;

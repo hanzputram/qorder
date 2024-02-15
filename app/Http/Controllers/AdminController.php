@@ -6,61 +6,13 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Food;
 use App\Models\Laporan;
+use App\Models\Meja;
 use App\Models\Pesanan;
 use Illuminate\Support\Carbon;
 
 class AdminController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        //
-    }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy($id)
     {
         $food = Food::findOrFail($id);
@@ -91,8 +43,8 @@ class AdminController extends Controller
         // Validasi request jika diperlukan
         $request->validate([
             'name' => 'required|string',
-            'stock' => 'required|integer|min:1', // Sesuaikan dengan aturan validasi Anda
-            'price' => 'required|numeric', // Sesuaikan dengan aturan validasi Anda
+            'stock' => 'required|integer|min:1', 
+            'price' => 'required|numeric',
         ]);
         // dd($request->all());
 
@@ -130,9 +82,6 @@ class AdminController extends Controller
         // Ambil data cart dari query parameter
         $cartData = json_decode($request->input('cartData'), true);
 
-        // Lakukan sesuatu dengan data cart (misalnya, simpan ke database)
-
-        // Redirect atau kembalikan respon sesuai kebutuhan
         return redirect()->route('dashboard')->with('success', 'Cash payment processed successfully.');
     }
 
@@ -152,17 +101,35 @@ class AdminController extends Controller
     public function laporan(Request $request)
     {
         // Retrieve all Pesanans with their related Carts and Foods
-        $laporanQuery = Pesanan::with('Detail')->whereNotIn('status_pemesanan', ['expired']);
-    
+        $laporanQuery = Pesanan::with('Detail')->whereNotIn('status_pemesanan', ['expired', 'process']);
+        
         // Filter by date
         if ($request->has('date')) {
             $laporanQuery->whereDate('created_at', $request->date);
         }
     
-        // Sort by date and paginate the query
+        
+        // Retrieve the orders for today
+        $today = Carbon::today()->toDateString();
+        $pesananHariIni = Pesanan::whereDate('created_at', $today)->get();
+        
+        // Retrieve the orders with applied filters
         $pemesanan = $laporanQuery->latest()->paginate(10);
-    
-        return view('laporan', compact('pemesanan'));
+        $meja = Meja::all();
+        
+        // Calculate total payments for each day
+        $totalPembayaranPerDay = [];
+        foreach ($pesananHariIni as $item) {
+            $totalHariIni = 0;
+            foreach ($item->Detail as $detail) {
+                $totalHariIni += (int) $detail->Cart->Foods->price * (int) $detail->Cart->quantity;
+            }
+            $totalPembayaranPerDay[$item->created_at->toDateString()][] = $totalHariIni;
+        }
+        
+        // Pass the variables to the view
+        return view('laporan', compact('pemesanan', 'totalPembayaranPerDay', 'pesananHariIni', 'today', 'meja'));
     }
+    
     
 }

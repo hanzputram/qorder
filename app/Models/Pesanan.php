@@ -11,11 +11,12 @@ class Pesanan extends Model
 
     protected $fillable = [
         'meja_id',
+        'status_pembayaran',
         'status_pemesanan',
-        'status_pembayaran'
+        'catatan'
     ];
 
-    public function DEtail() // Updated method name to details
+    public function Detail() // Updated method name to details
     {
         return $this->hasMany(PesananDetail::class, 'pesanan_id', 'id');
     }

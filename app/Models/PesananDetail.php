@@ -26,9 +26,4 @@ class PesananDetail extends Model
     {
         return $this->belongsTo(Pesanan::class);
     }
-
-    public function laporan()
-    {
-        return $this->hasMany(Laporan::class);
-    }
 }

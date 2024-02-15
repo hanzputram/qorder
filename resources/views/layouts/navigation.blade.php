@@ -27,26 +27,31 @@
 
                 <div class="hidden relative left-[-40px] sm:-my-px font-bold sm:ml-10 sm:flex">
                     <p class="qorder1 w-[100%] h-[100%] flex items-center relative left-[-15px] text-4xl font-light">
-                        Qorder</p>
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('add.stock')" :active="request()->routeIs('add.stock')" class="mx-3">
-                        {{ __('Update') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('products.create')" :active="request()->routeIs('products.create')">
-                        {{ __('Create') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('meja.view')" :active="request()->routeIs('meja.view')" class="mx-3">
-                        {{ __('Meja') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('qrview')" :active="request()->routeIs('qrview')" class="">
-                        {{ __('Qr') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('laporan')" :active="request()->routeIs('laporan')" class="mx-3">
-                        {{ __('Laporan') }}
-                    </x-nav-link>
-                </div>
+                        Qorder</p>                    
+                        <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+                            {{ __('Dashboard') }}
+                        </x-nav-link>
+                        @if (auth()->user()->roles == 'Dapur' || auth()->user()->roles == 'Superior')
+                        <x-nav-link :href="route('add.stock')" :active="request()->routeIs('add.stock')" class="mx-3">
+                            {{ __('Update') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('products.create')" :active="request()->routeIs('products.create')">
+                            {{ __('Create') }}
+                        </x-nav-link>
+                        @endif
+
+                        @if (auth()->user()->roles == 'Kasir' || auth()->user()->roles == 'Pelayan'|| auth()->user()->roles == 'Superior')
+                        <x-nav-link :href="route('meja.view')" :active="request()->routeIs('meja.view')" class="mx-3">
+                            {{ __('Meja') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('qrview')" :active="request()->routeIs('qrview')" class="">
+                            {{ __('Qr') }}
+                        </x-nav-link>
+                        @endif
+                        <x-nav-link :href="route('laporan')" :active="request()->routeIs('laporan')" class="mx-3">
+                            {{ __('Laporan') }}
+                        </x-nav-link>
+                    </div>
             </div>
 
             <!-- Settings Dropdown -->
@@ -139,18 +144,22 @@
                         {{ __('Log Out') }}
                     </x-responsive-nav-link>
                 </form>
+                @if (auth()->user()->roles == 'Dapur' || auth()->user()->roles == 'Superior')
                 <x-responsive-nav-link :href="route('add.stock')">
                     {{ __('Update') }}
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('products.create')">
                     {{ __('Create') }}
                 </x-responsive-nav-link>
+                @endif
+                @if (auth()->user()->roles == 'Kasir' || auth()->user()->roles == 'Pelayan'|| auth()->user()->roles == 'Superior')
                 <x-responsive-nav-link :href="route('meja.view')">
                     {{ __('Meja') }}
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('qrview')">
                     {{ __('Qr') }}
                 </x-responsive-nav-link>
+                @endif
                 <x-responsive-nav-link :href="route('laporan')">
                     {{ __('Laporan') }}
                 </x-responsive-nav-link>

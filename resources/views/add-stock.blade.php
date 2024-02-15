@@ -13,8 +13,7 @@
                     value="{{ $food->name }}">
 
                 <label for="stock" class="mx-4">Deskripsi</label>
-                <input class="rounded-md mb-4 mx-4 border-[#0000005c]" type="text" name="deskripsi"
-                    value="{{ $food->deskripsi }}">
+                <textarea name="deskripsi" id="deskripsi" cols="30" rows="5" class="mx-4">{{ $food->deskripsi }}</textarea>
 
                 <label for="stock" class="mx-4">Stock</label>
                 <input class="rounded-md mb-4 mx-4 border-[#0000005c]" type="number" name="stock"

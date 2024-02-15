@@ -14,8 +14,7 @@
                 autocomplete="off" required>
 
             <label class="mx-4" for="name">Deskripsi:</label>
-            <input class="rounded-md mb-4 mx-4 border-[#0000005c]" id="deskripsi" type="text" name="deskripsi"
-                autocomplete="off" required>
+            <textarea name="deskripsi" id="deskripsi" cols="30" rows="10" class="mx-4"></textarea>
 
             <label class="mx-4" for="picture">Picture:</label>
             <input
@@ -25,8 +24,8 @@
             <input type="hidden" name="stock" value="1">
 
             <label class="mx-4" for="price">Price:</label>
-            <input class="rounded-md mb-4 mx-4 border-[#0000005c]" id="price" type="number" name="price"
-                a min="1000" autocomplete="off" required>
+            <input class="rounded-md mb-4 mx-4 border-[#0000005c]" id="price" type="number" name="price" a
+                min="1000" autocomplete="off" required>
 
             <button class="p-2 w-64 mx-4 bg-blue-500 rounded-md text-white hover:bg-blue-800 transition-[0.5s]"
                 type="submit">Add Product</button>

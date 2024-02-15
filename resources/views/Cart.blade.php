@@ -39,8 +39,14 @@
                         <li>
                             <a href="#" class="hover:text-indigo-700">Contact</a>
                         </li>
-                        <li>
-                            <a href="/cart" class="text-blue-500 hover:text-indigo-700">Cart</a>
+                        <li class="my-1 relative">
+                            <!-- Add red circle notification badge with count inside it -->
+                            <a href="{{ '/cart/' . $meja_id }}" class="hover:text-indigo-700 relative">
+                                Cart @if ($cartItemCount > 0)
+                                    <span
+                                        class="bg-red-500 rounded-full w-6 h-6 text-white text-xs flex items-center justify-center absolute top-0 right-0 transform translate-x-4 -translate-y-1/2">{{ $cartItemCount }}</span>
+                                @endif
+                            </a>
                         </li>
                     </ul>
                 </div>
@@ -112,70 +118,93 @@
         @endforeach
 
         @if (count($carts) != 0)
+            @php
+                $allProcessed = true;
+                foreach ($carts as $cart) {
+                    if ($cart->status != 'process') {
+                        $allProcessed = false;
+                        break;
+                    }
+                }
+            @endphp
+
             <div class="mt-5 flex justify-between">
-                <strong class=>Total Price : Rp. {{ number_format($total_price, 2, ',', '.') }}</strong>
-                <button id="checkoutButton"
-                    class="bg-blue-700 px-3 py-2 text-white font-semibold rounded-lg text-sm">Checkout</button>
+
+                <strong>Total Price: Rp. {{ number_format($total_price, 2, ',', '.') }}</strong>
+                <input type="text" name="catatan" autocomplete="off" id="catatan"
+                    {{ $allProcessed ? 'disabled' : '' }} placeholder="Catatan">
+                @if (!$allProcessed)
+                    <button id="checkoutButton"
+                        class="bg-blue-700 px-3 py-2 text-white font-semibold rounded-lg text-sm">Checkout</button>
+                @endif
             </div>
         @else
             <span>Silakan Pesan Terlebih Dahulu</span>
         @endif
+
 
 </body>
 <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 <script type="text/javascript">
     const ButtonCheckOut = document.getElementById('checkoutButton');
 
-
     ButtonCheckOut.addEventListener('click', () => {
-        Swal.fire({
-            title: "Pilih Pembayaran",
-            text: "Pilih Pembayaran Dengan Tepat",
-            icon: "warning",
-            showCancelButton: true,
-            cancelButtonColor: "#1500ff",
-            confirmButtonColor: "#00ab14",
-            cancelButtonText: "Pembayaran Digital",
-            confirmButtonText: "Cash"
-        }).then((result) => {
-            if (result.isConfirmed) {
+    // Display a modal for payment selection
+    Swal.fire({
+        title: "Pilih Pembayaran",
+        text: "Pilih Pembayaran Dengan Tepat",
+        icon: "warning",
+        showCancelButton: true,
+        cancelButtonColor: "#1500ff",
+        confirmButtonColor: "#00ab14",
+        cancelButtonText: "Pembayaran Digital",
+        confirmButtonText: "Cash"
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // If Cash payment is selected
+            var catatanValue = document.getElementById('catatan').value;
+            var cartData = {!! json_encode($carts) !!};
+            var meja_id = {{ $meja_id }};
+            var url = '/api/pesanan/set';
+            
+            // Create a new FormData object
+            const formData = new FormData();
+            // Append data to FormData object
+            formData.append('cart[]', JSON.stringify(cartData));
+            formData.append('meja_id', meja_id);
+            formData.append('status_pembayaran', 'cash');
+            formData.append('catatan', catatanValue); // Append catatan value
 
-                var cartData = {!! json_encode($carts) !!};
-                var meja_id = {{ $meja_id }};
-                var url = '/api/pesanan/set';
-                const formData = new FormData();
-
-                formData.append('cart[]', JSON.stringify(cartData));
-                formData.append('meja_id', meja_id);
-                formData.append('status_pembayaran', 'cash');
-                axios.post(url, formData).then(res => {
-                    if (res.data.success) {
-                        setTimeout(() => {
-                            window.location.reload();
-                        }, 300);
-                    }
-                });
-                
-            }
+            // Make a POST request with axios
+            axios.post(url, formData).then(res => {
+                if (res.data.success) {
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 300);
+                }
+            });
+        }
             if (result.isDismissed) {
-
                 var url = '/api/pay';
                 const formData = new FormData();
                 var cartData = {!! json_encode($carts) !!};
                 var meja_id = {{ $meja_id }};
+                var catatanValue = document.getElementById('catatan').value;
 
                 formData.append('cart[]', JSON.stringify(cartData));
-                formData.append('status_pembayaran', 'online');
+                formData.append('status_pembayaran',
+                'online'); // This should set the status to "online"
                 formData.append('meja_id', meja_id);
-                
+                formData.append('catatan', catatanValue);
+
                 axios.post(url, formData).then(res => {
                     snap.pay(res.data.token, {
                         onSuccess: function(result) {
                             var url = '/api/pesanan/set';
                             axios.post(url, formData).then(res => {
-                                    setTimeout(() => {
-                                        window.location.reload();
-                                    }, 300);
+                                setTimeout(() => {
+                                    window.location.reload();
+                                }, 300);
                             });
                         },
                     })

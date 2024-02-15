@@ -17,10 +17,10 @@ class CheckAdminRole
     {
         $user = auth()->user();
 
-        if ($user && (in_array($user->roles, $roles) ||  $user->roles == 'Superior'))
-        {
+        if ($user && ($user->role === 'Superior' || in_array($user->role, $roles))) {
             return $next($request);
         }
-        return response('You dont have a permission');
+
+        return response('You do not have permission.', 403);
     }
 }
