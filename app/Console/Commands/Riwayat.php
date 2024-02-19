@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Cart;
 use App\Models\Pesanan;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
@@ -20,10 +21,16 @@ class Riwayat extends Command
     public function handle()
     {
         // Update orders to 'riwayat' if they are expired
-        $expiredOrdersCount = Pesanan::where('status_pemesanan', 'expired')
+        $expiredOrdersCount = Pesanan::whereIn('status_pemesanan', ['selesai'])
             ->where('created_at', '<=', Carbon::now()->subMinutes(5))
             ->update(['status_pemesanan' => 'riwayat']);
 
-        Log::info($expiredOrdersCount . ' expired orders updated to riwayat status.');
+        $riwayatBatal = Pesanan::whereIn('status_pemesanan', ['batal'])
+            ->where('created_at', '<=', Carbon::now()->subMinutes(5))
+            ->update(['status_pemesanan' => 'riwayat-batal']);
+
+        $cartExpired = Cart::whereIn('status', ['batal'])
+            ->where('updated_at', '<=', Carbon::now()->subMinutes(1))
+            ->update(['status' => 'riwayat']);
     }
 }

@@ -40,7 +40,7 @@
                                 Cart @if ($cartItemCount > 0)
                                     <span
                                         class="bg-red-500 rounded-full w-6 h-6 text-white text-xs flex items-center justify-center absolute top-0 right-0 transform translate-x-4 -translate-y-1/2">{{ $cartItemCount }}</span>
-                                @endif
+                             d   @endif
                             </a>
                         </li>
                     </ul>

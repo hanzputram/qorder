@@ -23,8 +23,8 @@ class Cart extends Model
         return $this->hasOne(Food::class, 'id', 'food_id');
     }
 
-    // public function meja()
-    // {
-    //     return $this->belongsTo(Meja::class);
-    // }
+    public function meja()
+    {
+        return $this->belongsTo(Meja::class);
+    }
 }

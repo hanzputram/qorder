@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('pesanans', function (Blueprint $table) {
             $table->id();
             $table->foreignId('meja_id')->references('id')->on('meja')->onDelete('cascade');
-            $table->enum('status_pemesanan', ['selesai', 'process','expired','riwayat']);
+            $table->enum('status_pemesanan', ['selesai', 'process','batal', 'terima','riwayat', 'riwayat-batal']);
             $table->enum('status_pembayaran', ['cash', 'online']);
             $table->string('catatan')->nullable();
             $table->timestamps();

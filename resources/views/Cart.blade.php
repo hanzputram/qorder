@@ -42,10 +42,11 @@
                         <li class="my-1 relative">
                             <!-- Add red circle notification badge with count inside it -->
                             <a href="{{ '/cart/' . $meja_id }}" class="hover:text-indigo-700 relative">
-                                Cart @if ($cartItemCount > 0)
-                                    <span
+                                Cart
+                                {{-- @if ($cartItemCount > 0)
+                                <span
                                         class="bg-red-500 rounded-full w-6 h-6 text-white text-xs flex items-center justify-center absolute top-0 right-0 transform translate-x-4 -translate-y-1/2">{{ $cartItemCount }}</span>
-                                @endif
+                                @endif --}}
                             </a>
                         </li>
                     </ul>
@@ -74,11 +75,12 @@
                             {{ $item->status == 'selesai' ? 'Selesai' : null }}
                             {{ $item->status == 'process' ? 'Process' : null }}
                             {{ $item->status == 'pending' ? 'Pending' : null }}
+                            {{ $item->status == 'batal' ? 'Batal' : null }}
                         </span>
 
                     </div>
                 </div>
-                @if ($item->status != 'process' && $item->status != 'selesai')
+                @if ($item->status != 'process' && $item->status != 'selesai' && $item->status != 'batal')
                     <div class="cols-span-1 font-medium">
                         <form action="{{ route('cart.update', ['cart_id' => $item->id]) }}" method="POST"
                             style="display:inline;">
@@ -114,6 +116,17 @@
                         </form>
                     </div>
                 @endif
+                @if ($item->status == 'process')
+                    <form action="{{ Route('batals') }}" method="POST">
+                        @csrf
+                        @method('DELETE')
+                        <input type="hidden" value="{{ $item->id }}" name="pesanan_id">
+                        <input type="hidden" name="meja_id" value="{{ $meja_id }}">
+                        <button type="submit" class="bg-red-700 px-3 py-2 text-white font-semibold rounded-lg text-sm">
+                            Batal
+                        </button>
+                    </form>
+                @endif
             </div>
         @endforeach
 
@@ -121,7 +134,7 @@
             @php
                 $allProcessed = true;
                 foreach ($carts as $cart) {
-                    if ($cart->status != 'process') {
+                    if ($cart->status != 'process' && $cart->status != 'batal') {
                         $allProcessed = false;
                         break;
                     }
@@ -129,7 +142,6 @@
             @endphp
 
             <div class="mt-5 flex justify-between">
-
                 <strong>Total Price: Rp. {{ number_format($total_price, 2, ',', '.') }}</strong>
                 <input type="text" name="catatan" autocomplete="off" id="catatan"
                     {{ $allProcessed ? 'disabled' : '' }} placeholder="Catatan">
@@ -149,41 +161,41 @@
     const ButtonCheckOut = document.getElementById('checkoutButton');
 
     ButtonCheckOut.addEventListener('click', () => {
-    // Display a modal for payment selection
-    Swal.fire({
-        title: "Pilih Pembayaran",
-        text: "Pilih Pembayaran Dengan Tepat",
-        icon: "warning",
-        showCancelButton: true,
-        cancelButtonColor: "#1500ff",
-        confirmButtonColor: "#00ab14",
-        cancelButtonText: "Pembayaran Digital",
-        confirmButtonText: "Cash"
-    }).then((result) => {
-        if (result.isConfirmed) {
-            // If Cash payment is selected
-            var catatanValue = document.getElementById('catatan').value;
-            var cartData = {!! json_encode($carts) !!};
-            var meja_id = {{ $meja_id }};
-            var url = '/api/pesanan/set';
-            
-            // Create a new FormData object
-            const formData = new FormData();
-            // Append data to FormData object
-            formData.append('cart[]', JSON.stringify(cartData));
-            formData.append('meja_id', meja_id);
-            formData.append('status_pembayaran', 'cash');
-            formData.append('catatan', catatanValue); // Append catatan value
+        // Display a modal for payment selection
+        Swal.fire({
+            title: "Pilih Pembayaran",
+            text: "Pilih Pembayaran Dengan Tepat",
+            icon: "warning",
+            showCancelButton: true,
+            cancelButtonColor: "#1500ff",
+            confirmButtonColor: "#00ab14",
+            cancelButtonText: "Pembayaran Digital",
+            confirmButtonText: "Cash"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // If Cash payment is selected
+                var catatanValue = document.getElementById('catatan').value;
+                var cartData = {!! json_encode($carts) !!};
+                var meja_id = {{ $meja_id }};
+                var url = '/api/pesanan/set';
 
-            // Make a POST request with axios
-            axios.post(url, formData).then(res => {
-                if (res.data.success) {
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 300);
-                }
-            });
-        }
+                // Create a new FormData object
+                const formData = new FormData();
+                // Append data to FormData object
+                formData.append('cart[]', JSON.stringify(cartData));
+                formData.append('meja_id', meja_id);
+                formData.append('status_pembayaran', 'cash');
+                formData.append('catatan', catatanValue); // Append catatan value
+
+                // Make a POST request with axios
+                axios.post(url, formData).then(res => {
+                    if (res.data.success) {
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 300);
+                    }
+                });
+            }
             if (result.isDismissed) {
                 var url = '/api/pay';
                 const formData = new FormData();
@@ -193,7 +205,7 @@
 
                 formData.append('cart[]', JSON.stringify(cartData));
                 formData.append('status_pembayaran',
-                'online'); // This should set the status to "online"
+                    'online'); // This should set the status to "online"
                 formData.append('meja_id', meja_id);
                 formData.append('catatan', catatanValue);
 

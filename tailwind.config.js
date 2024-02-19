@@ -21,4 +21,10 @@ export default {
         forms,
         require('tailwindcss'),
     ],
+
+    variants: {
+        extend: {
+          scale: ["group-hover"]
+        },
+      },
 };

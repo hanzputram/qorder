@@ -34,6 +34,7 @@
                             <input id="searchInput" type="text" placeholder="Search..."
                                 class="rounded-md border-gray-300 focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
                         </li>
+                        {{-- notif --}}
                         <li class="my-1 relative">
                             <a href="{{ '/cart/' . $mejaId }}" class="hover:text-indigo-700 relative">
                                 Cart @if ($cartItemCount > 0)
@@ -46,8 +47,14 @@
                 </div>
             </div>
     </nav>
+    <div class=" px-6 pt-6 pb-3">
+        <p class="font-bold text-2xl text-gray-800 dark:text-gray-200 leading-tight">Kamu Berada Di Meja : <span
+                class="">{{ $mejaId }}</span></p>
+        <p class="font-semibold text-lg text-gray-800 dark:text-gray-200 leading-tight">Makanan yang anda pesan akan
+            otomatis datang ke meja anda</p>
+    </div>
     {{-- Card --}}
-    <div class="grid grid-cols-4 sm:grid-cols-8 md:grid-cols-12">
+    <div class="grid grid-cols-4 sm:grid-cols-8 md:grid-cols-12 border-t-[1.5px] border-[#c6c6c6]">
         @foreach ($foods as $food)
             @if ($food->stock > 0)
                 <div

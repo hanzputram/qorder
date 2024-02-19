@@ -73,7 +73,9 @@ class CustPageController extends Controller
     public function cart(Request $request, $mejaId)
     {
         $dataCart = Cart::where('meja_id', $mejaId)
-            ->where('status', '!=',  'expired')->get();
+            ->whereIn('status', ['pending', 'process', 'batal'])
+            ->get();
+
         $TOTAL_PRICE = 0;
         foreach ($dataCart as $item) {
             if ($item['status'] == 'pending') {
@@ -84,13 +86,18 @@ class CustPageController extends Controller
 
         $cartItems = Cart::where('meja_id', $mejaId)->where('status', 'pending')->get();
 
+        // $catatan = Pesanan::whereIn('catatan', 'status_pemsesanan', 'batal');
+
         // Calculate the total quantity of items in the cart
         $cartItemCount = $cartItems->sum('quantity');
+
+
 
         return view('cart', [
             'carts' => $dataCart,
             'meja_id' => $mejaId,
             'cartItemCount' => $cartItemCount,
+            // 'catatan' => $catatan,
             'total_price' =>  (int) $TOTAL_PRICE,
         ]);
     }
@@ -144,26 +151,6 @@ class CustPageController extends Controller
         return redirect()->route('cart', ['meja_id' => $mejaId]);
     }
 
-    public function addToCart2(Request $request, $foodId){
-        $food = Food::find($foodId);
-
-        // Check if the food item exists
-        if (!$food) {
-            return redirect()->route('qorder', ['id' => $request->meja_id])->with('error', 'Food not found.');
-        }
-
-        // Retrieve the table/meja id from the request
-        $mejaId = $request->meja_id;
-
-        // Find the corresponding cart item for the food and table
-        $cartItem = Cart::where('meja_id', $mejaId)
-            ->where('food_id', $foodId)
-            ->where('status', 'pending')
-            ->first();
-
-            return redirect()->route('cart', ['meja_id' => $mejaId]);
-    }
-
 
     public function remove(Request $request, $food_id)
     {
@@ -172,9 +159,36 @@ class CustPageController extends Controller
         if (!isset($cart)) {
             return redirect()->route('cart', ['meja_id' => $req['meja_id']]);
         }
-        if ($cart->delete()) return redirect()->route('cart', $req['meja_id'])->with('success', 'Item In Cart Has Been Deleted !!!');
+        if ($cart->delete()) return redirect()->route('cart', $req['meja_id'])->with('success', 'Makanan Berhasil Dihapus');
     }
 
+    public function cBatal(Request $request)
+    {
+        $pesanan_id = $request->input('pesanan_id');
+        $req = $request->all();
+        // dd($req);
+
+        $pesanan = Pesanan::where('id', $pesanan_id)->first();
+        $details = $pesanan->Detail()->with('cart.foods')->get();
+        foreach ($details as $detail) {
+            $cart = $detail->cart;
+
+            // Access the foods related to the cart
+            $foods = $cart->foods;
+
+
+            $foods->stock += $cart->quantity;
+
+            // Save the changes to the food item
+            $foods->save();
+            $cart->delete();
+        }
+
+
+        $pesanan->delete();
+
+        return redirect()->route('cart', $req['meja_id'])->with('success', 'Barang dibatalkan');
+    }
 
     public function qtyupdate(Request $request, $id)
     {

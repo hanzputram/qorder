@@ -27,10 +27,10 @@
                 <div class="container mx-auto px-8 py-8">
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         {{-- first column --}}
-                        <div class="bg-white p-4 rounded shadow flex items-center justify-between">
+                        <div class="group bg-white p-4 rounded shadow flex items-center justify-between relative">
                             <div>
                                 <h2 class="text-2xl font-bold mb-2">{{ $pesananHariIni->count() }}</h2>
-                                <p class="text-gray-600">New Orders Today</p>
+                                <p class="text-gray-600">Transaksi Baru Hari Ini</p>
                             </div>
                             {{-- Custom SVG Icon --}}
                             <svg width="108px" height="108px" viewBox="0 0 24 24" fill="none"
@@ -57,10 +57,17 @@
                                     </defs>
                                 </g>
                             </svg>
+                            <!-- Link -->
+                            <a href="{{ route('detail.order') }}"
+                                class="hidden absolute w-full font-bold text-white h-full left-0 justify-center items-center bg-[#404040d3] group-hover:flex">
+                                View details >
+                            </a>
+
                         </div>
 
+
                         {{-- second column --}}
-                        <div class="bg-white p-4 rounded shadow flex items-center justify-between">
+                        <div class="group bg-white p-4 rounded shadow flex items-center justify-between relative">
                             <div>
                                 <h2 class="text-2xl font-bold mb-2">{{ $meja->count() }}</h2>
                                 <p class="text-gray-600">Total Meja</p>
@@ -76,11 +83,14 @@
                                     </path>
                                 </g>
                             </svg>
+                            <a href="{{ route('detail.meja') }}"
+                                class="hidden absolute w-full font-bold text-white h-full left-0 justify-center items-center bg-[#404040d3] group-hover:flex">View
+                                details > </a>
                         </div>
 
                         {{-- third column --}}
-                        <div class="bg-white p-4 rounded shadow flex items-center justify-between">
-                            <div>
+                        <div class="group bg-white p-4 rounded shadow flex items-center justify-between relative">
+                            <div class="">
                                 {{-- Display total payment for today --}}
                                 @foreach ($totalPembayaranPerDay as $date => $totalPembayaran)
                                     @php
@@ -90,7 +100,7 @@
                                     <h2 class="text-2xl font-bold mb-2">Rp
                                         {{ number_format($totalPayment, 2, ',', '.') }}</h2>
                                 @endforeach
-                                <p class="text-gray-600">Total Payment Today</p>
+                                <p class="text-gray-600">Total Pembayaran Hari Ini</p>
                             </div>
                             {{-- Custom SVG Icon --}}
                             <svg fill="#0007" width="100px" height="100px" viewBox="0 0 16 16"
@@ -103,13 +113,16 @@
                                     </path>
                                 </g>
                             </svg>
+                            <a href="{{ route('detail.uang') }}"
+                                class="hidden absolute w-full font-bold text-white h-full left-0 justify-center items-center bg-[#404040d3] group-hover:flex group-hover/edit:transition group-hover/edit:duration-300">View
+                                details > </a>
                         </div>
 
                         {{-- fourth column --}}
-                        <div class="bg-white p-4 rounded shadow flex items-center justify-between">
+                        <div class="group bg-white p-4 rounded shadow flex items-center justify-between relative">
                             <div>
-                                <h2 class="text-2xl font-bold mb-2">45</h2>
-                                <p class="text-gray-600">Products Sold</p>
+                                <h2 class="text-2xl font-bold mb-2">{{ $products->count() }}</h2>
+                                <p class="text-gray-600">Makanan Tersedia</p>
                             </div>
                             {{-- Custom SVG Icon --}}
                             <svg width="115px" height="115px" viewBox="0 0 1024 1024" fill="#0006" class="icon"
@@ -122,6 +135,9 @@
                                     </path>
                                 </g>
                             </svg>
+                            <a href="{{ route('detail.product') }}"
+                                class="hidden absolute w-full font-bold text-white h-full left-0 justify-center items-center bg-[#404040d3] group-hover:flex group-hover/edit:transition group-hover/edit:duration-300">View
+                                details > </a>
                         </div>
                     </div>
                 </div>
@@ -198,15 +214,6 @@
                                 </div>
                                 <div class="h-[1px] bg-gray-400 w-full my-3"></div>
                             @endforeach
-                            {{-- <div class="h-[2px] bg-black w-full my-3"></div> --}}
-                            @if ($item->status_pemesanan != 'expired' && $item->status_pemesanan != 'riwayat')
-                                <div class="flex justify-end">
-                                    <a href="{{ route('set.pesanan', ['id' => $item->id]) }}">
-                                        <button
-                                            class="px-4 py-2 bg-blue-700 font-semibold text-white rounded-md">Selesai</button>
-                                    </a>
-                                </div>
-                            @endif
                         </div>
                     @endforeach
                     <!-- Pagination links -->
