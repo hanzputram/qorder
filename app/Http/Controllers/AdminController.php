@@ -40,42 +40,43 @@ class AdminController extends Controller
 
     public function addStock(Request $request, $foodId)
     {
-        // Validasi request jika diperlukan
+        // Validate request
         $request->validate([
             'name' => 'required|string',
             'stock' => 'required|integer|min:1',
             'price' => 'required|numeric',
+            'picture' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048'
         ]);
-        // dd($request->all());
 
-        // Temukan produk berdasarkan $foodId
+        // Find the product based on $foodId
         $food = Food::find($foodId);
 
         if (!$food) {
-            return redirect()->route('admin.foods.index')->with('error', 'Produk tidak ditemukan.');
+            return redirect()->route('add.stock')->with('error', 'Produk tidak ditemukan.');
         }
 
-        // Tambahkan stok produk
-        $nameToAdd = $request->input('name');
-        $food->name = $nameToAdd; //
+        // Update product attributes
+        $food->name = $request->input('name');
+        $food->deskripsi = $request->input('deskripsi');
+        $food->stock = $request->input('stock');
+        $food->price = $request->input('price');
+        // dd($request->all());
+
+        if ($request->hasFile('picture')) {
+            $image = $request->file('picture');
+            $photoname = date('YmdHis') . '.' . $image->extension();
+            $filePath =  public_path('/storage/pictures/'); // Specify the absolute path
+            $image->move($filePath, $photoname); // Move the file to the correct destination
+            $food->picture = '/storage/pictures/' . $photoname; // Include the directory in the picture path
+        }
         $food->save();
 
-        $deskripsiToAdd = $request->input('deskripsi');
-        $food->deskripsi = $deskripsiToAdd; //
-        $food->save();
 
-        $quantityToAdd = $request->input('stock');
-        $food->stock = $quantityToAdd; // Tambahkan ke stok yang sudah ada
-        $food->save();
 
-        // Tambahkan harga produk
-        $priceToAdd = $request->input('price');
-        $food->price = $priceToAdd;
-        $food->save();
-
-        // Redirect kembali ke halaman produk dengan pesan sukses
+        // Redirect back with success message
         return redirect()->route('add.stock')->with('success', 'Stok produk berhasil ditambahkan.');
     }
+
 
     public function processCashPayment(Request $request)
     {
@@ -87,22 +88,22 @@ class AdminController extends Controller
 
     public function dashboard()
     {
-        // Retrieve all Pesanans with their related Carts and Foods
         $pemesanan = Pesanan::with('Detail')
             ->whereIn('status_pemesanan', ['process', 'batal'])
             ->latest()
             ->get();
 
+        $PesananTerimaCount = Pesanan::where('status_pemesanan', 'terima');
 
         return view('dashboard', [
-            'pemesanan' => $pemesanan
+            'pemesanan' => $pemesanan,
+            'PesananTerimaCount' => $PesananTerimaCount
         ]);
     }
 
     public function laporan(Request $request)
     {
-        // Retrieve all Pesanans with their related Carts and Foods
-        $laporanQuery = Pesanan::with('Detail')->whereNotIn('status_pemesanan', ['selesai', 'process']);
+        $laporanQuery = Pesanan::with('Detail')->whereIn('status_pemesanan', ['riwayat', 'riwayat-batal']);
 
         // Filter by date
         if ($request->has('date')) {
@@ -110,11 +111,11 @@ class AdminController extends Controller
         }
 
 
-        // Retrieve the orders for today
         $today = Carbon::today()->toDateString();
-        $pesananHariIni = Pesanan::whereDate('created_at', $today)->get();
+        $pesananHariIni = Pesanan::whereDate('created_at', $today)
+            ->where('status_pemesanan', 'riwayat')
+            ->get();
 
-        // Retrieve the orders with applied filters
         $pemesanan = $laporanQuery->latest()->paginate(10);
         $meja = Meja::all();
 
@@ -183,37 +184,28 @@ class AdminController extends Controller
     {
         $today = Carbon::today();
 
-        // Calculate the start and end dates for the current week
         $startOfWeek = $today->startOfWeek()->toDateString();
         $endOfWeek = $today->endOfWeek()->toDateString();
 
-        // Calculate the start and end dates for the current month
         $startOfMonth = $today->startOfMonth()->toDateString();
         $endOfMonth = $today->endOfMonth()->toDateString();
 
-        // Retrieve orders for the current week
         $pesananMingguIni = Pesanan::whereBetween('created_at', [$startOfWeek, $endOfWeek])
             ->where('status_pemesanan', 'riwayat')
             ->get();
 
-        // Retrieve orders for the current month
         $pesananBulanIni = Pesanan::whereBetween('created_at', [$startOfMonth, $endOfMonth])->where('status_pemesanan', 'riwayat')
             ->get();
 
-        // Calculate total payments for today
-        // $totalPembayaranHariIni = $this->calculateTotalPayments($pesananHariIni);
-
-        // Calculate total payments for the current week
         $totalPembayaranMingguIni = $this->calculateTotalPayments($pesananMingguIni);
 
-        // Calculate total payments for the current month
         $totalPembayaranBulanIni = $this->calculateTotalPayments($pesananBulanIni);
 
         $today2 = Carbon::today()->toDateString();
-        $pesananHariIni = Pesanan::whereDate('created_at', $today2)->where('status_pemesanan', 'riwayat')
-        ->get();
+        $pesananHariIni = Pesanan::whereDate('created_at', $today2)
+            ->where('status_pemesanan', 'riwayat')
+            ->get();
 
-        // Calculate total payments for each day
         $totalPembayaranPerDay = [];
         foreach ($pesananHariIni as $item) {
             $totalHariIni = 0;
@@ -223,7 +215,33 @@ class AdminController extends Controller
             $totalPembayaranPerDay[$item->created_at->toDateString()][] = $totalHariIni;
         }
 
-        return view('detail-keuangan', compact('totalPembayaranPerDay', 'totalPembayaranMingguIni', 'totalPembayaranBulanIni', 'today', 'pesananHariIni', 'pesananBulanIni'));
+        $pesananMingguIniBatal = Pesanan::whereBetween('created_at', [$startOfWeek, $endOfWeek])
+            ->where('status_pemesanan', 'riwayat-batal')
+            ->get();
+
+        $pesananBulanIniBatal = Pesanan::whereBetween('created_at', [$startOfMonth, $endOfMonth])->where('status_pemesanan', 'riwayat-batal')
+            ->get();
+
+        $pesananHariIniBatal = Pesanan::whereDate('created_at', $today2)
+            ->where('status_pemesanan', 'riwayat-batal')
+            ->get();
+
+        $totalPembayaranHariIniBatal = $this->calculateTotalPayments($pesananHariIniBatal);
+
+        $totalPembayaranMingguIniBatal = $this->calculateTotalPayments($pesananMingguIniBatal);
+
+        $totalPembayaranBulanIniBatal = $this->calculateTotalPayments($pesananBulanIniBatal);
+
+        $totalPembayaranPerDayBatal = [];
+        foreach ($pesananHariIniBatal as $item) {
+            $totalHariIniBatal = 0;
+            foreach ($item->Detail as $detail) {
+                $totalHariIniBatal += (int) $detail->Cart->Foods->price * (int) $detail->Cart->quantity;
+            }
+            $totalPembayaranPerDayBatal[$item->created_at->toDateString()][] = $totalHariIniBatal;
+        }
+
+        return view('detail-keuangan', compact('totalPembayaranPerDay', 'totalPembayaranMingguIni', 'totalPembayaranBulanIni', 'today', 'pesananHariIni', 'pesananBulanIni', 'pesananMingguIniBatal', 'pesananBulanIniBatal', 'pesananHariIniBatal', 'totalPembayaranPerDayBatal', 'totalPembayaranHariIniBatal', 'totalPembayaranMingguIniBatal', 'totalPembayaranBulanIniBatal'));
     }
 
     private function calculateTotalPayments($pesanan)
@@ -252,15 +270,17 @@ class AdminController extends Controller
             ->latest()
             ->get();
 
+        $PesananMasukCount = Pesanan::where('status_pemesanan', 'process');
+
 
         return view('pesanan-sekarang', [
+            'PesananMasukCount' => $PesananMasukCount,
             'pemesanan' => $pemesanan
         ]);
     }
 
     public function pBatal()
     {
-        // Retrieve all Pesanans with their related Carts and Foods
         $pemesanan = Pesanan::with('Detail')
             ->where('status_pemesanan', ['batal'])
             ->latest()

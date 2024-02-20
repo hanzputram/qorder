@@ -41,11 +41,26 @@ class PesananController extends Controller
         $data = Pesanan::where('id', $id)->with('Detail')->first();
         foreach ($data['Detail'] as $item) {
             $dataCart = Cart::where('id', $item['cart_id'])->first();
+
             $dataCart->status = 'batal';
             $dataCart->save();
+            // dd($data);
         }
         $data->status_pemesanan = 'batal';
         $data->save();
+        $details = $data->Detail()->with('cart.foods')->get();
+        foreach ($details as $detail) {
+            $cart = $detail->cart;
+
+            $foods = $cart->foods;
+
+
+            $foods->stock += $cart->quantity;
+
+            // Save the changes to the food item
+            $foods->save();
+            $cart->delete();
+        }
         return redirect()->route('dashboard')->with('success', 'Makanan Dibatalkan  ');
     }
 }

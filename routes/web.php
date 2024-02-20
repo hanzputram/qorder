@@ -53,7 +53,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/products/create', [FoodController::class, 'create'])->name('products.create');
     Route::post('/products/store', [FoodController::class, 'store'])->name('products.store');
     Route::get('/addstock', [AdminController::class, 'stock'])->name('add.stock');
-    Route::post('/foods/{id}/addstock', [AdminController::class, 'addStock'])->name('update.stocks');
+    Route::put('/foods/{id}/addstock', [AdminController::class, 'addStock'])->name('update.stocks');
     Route::delete('/foods/{id}', [AdminController::class, 'destroy'])->name('foods.destroy');
     Route::get('/detail-order', [AdminController::class, 'detailOrder'])->name('detail.order');
     Route::get('/detail-meja', [AdminController::class, 'detailMeja'])->name('detail.meja');

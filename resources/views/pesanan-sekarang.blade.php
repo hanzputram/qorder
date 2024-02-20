@@ -12,7 +12,12 @@
             <x-dropdown align="right" width="48">
                 <x-slot name="trigger">
                     <button class="inline-flex items-center px-3 py-2 ">
-                        <div>Pesanan Sekarang</div>
+                        <div>Pesanan Sekarang
+                            {{-- @if ($PesananMasukCount->count() > 0)
+                                    <span
+                                        class="bg-red-500 rounded-full w-6 h-6 text-white text-xs flex items-center justify-center absolute top-0 right-0 transform translate-x-4 -translate-y-1/2">{{ $PesananMasukCount->count() }}</span>
+                                @endif --}}
+                        </div>
 
                         <div class="ml-1">
                             <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
@@ -27,6 +32,10 @@
                 <x-slot name="content">
                     <x-dropdown-link :href="route('dashboard')" class="pb-3">
                         {{ __('Pesanan Masuk') }}
+                        {{-- @if ($PesananMasukCount->count() > 0)
+                            <span
+                                class="bg-red-500 rounded-full w-6 h-6 text-white text-xs flex items-center justify-center absolute top-0 right-0 transform translate-x-4 -translate-y-1/2">{{ $PesananMasukCount->count() }}</span>
+                        @endif --}}
                     </x-dropdown-link>
 
                     <x-dropdown-link :href="route('p.batal')" class="border-none">
@@ -96,18 +105,21 @@
                                     </div>
                                     <div class="h-[1px] bg-gray-400 w-full my-3"></div>
                                 @endforeach
-                                @if ($item->status_pemesanan != 'selesai' && $item->status_pemesanan != 'riwayat')
-                                        <a href="{{ route('set.pesanan', ['id' => $item->id]) }}">
-                                            <button
-                                                class="px-4 py-2 bg-blue-700 font-semibold text-white rounded-md">Selesai</button>
-                                        </a>
-                                    </div>
-                                @endif
+                                @if (
+                                    $item->status_pemesanan != 'selesai' &&
+                                        $item->status_pemesanan != 'riwayat' &&
+                                        (auth()->user()->roles == 'Kasir' || auth()->user()->roles == 'Superior'))
+                                    <a href="{{ route('set.pesanan', ['id' => $item->id]) }}">
+                                        <button
+                                            class="px-4 py-2 bg-blue-700 font-semibold text-white rounded-md">Selesai</button>
+                                    </a>
                             </div>
-                        @endforeach
+                        @endif
                     </div>
+                    @endforeach
                 </div>
             </div>
         </div>
+    </div>
     </div>
 </x-app-layout>

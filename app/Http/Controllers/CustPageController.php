@@ -9,7 +9,6 @@ use App\Models\Meja;
 use App\Models\Cart;
 use App\Models\Pesanan;
 use App\Models\PesananDetail;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class CustPageController extends Controller
@@ -27,10 +26,13 @@ class CustPageController extends Controller
         // Calculate the total quantity of items in the cart
         $cartItemCount = $cartItems->sum('quantity');
 
+        $FilterMakanan = Food::where('price');
+
         $foods = Food::all();
         return view('CustPage', [
             'foods' => $foods,
             'mejas' => $mejas,
+            'FilterMakanan' => $FilterMakanan,
             'mejaId' => $mejaId,
             'cartItemCount' => $cartItemCount // Pass the cart count to the view
         ]);
@@ -173,7 +175,6 @@ class CustPageController extends Controller
         foreach ($details as $detail) {
             $cart = $detail->cart;
 
-            // Access the foods related to the cart
             $foods = $cart->foods;
 
 

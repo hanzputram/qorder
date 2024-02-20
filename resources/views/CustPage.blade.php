@@ -30,17 +30,20 @@
                     </p>
                     <ul class="w-[100%] flex relative justify-end space-x-10 font-semibold text-lg my-auto">
                         <li>
-
+                            
+                        </li>
+                        <li>
                             <input id="searchInput" type="text" placeholder="Search..."
                                 class="rounded-md border-gray-300 focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
                         </li>
                         {{-- notif --}}
                         <li class="my-1 relative">
                             <a href="{{ '/cart/' . $mejaId }}" class="hover:text-indigo-700 relative">
-                                Cart @if ($cartItemCount > 0)
+                                Cart
+                                {{-- @if ($cartItemCount > 0)
                                     <span
                                         class="bg-red-500 rounded-full w-6 h-6 text-white text-xs flex items-center justify-center absolute top-0 right-0 transform translate-x-4 -translate-y-1/2">{{ $cartItemCount }}</span>
-                                @endif
+                                @endif --}}
                             </a>
                         </li>
                     </ul>
@@ -60,7 +63,7 @@
                 <div
                     class="col-span-2 md:col-span-3 sm:max-w-sm bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700 m-5">
                     <a href="{{ '/detail/qorder/' . $mejaId . '/' . $food->id }}">
-                        <img class="p-8 rounded-lg" src="{{ url($food->picture) }}" alt="product image" />
+                        <img class="p-8 rounded-lg" src="{{ asset($food->picture) }}" alt="product image" />
                     </a>
                     <div class="px-5 pb-2">
                         <a href="#">

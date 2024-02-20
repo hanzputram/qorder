@@ -52,6 +52,32 @@
                     @endforeach
                 </div>
             </div>
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6">
+                    <h2 class="text-xl font-semibold mb-4">Total Pembayaran Hari Ini Batal</h2>
+                    @foreach ($totalPembayaranHariIniBatal as $totalPembayaranBatal)
+                        <p class="text-lg font-bold mb-2">Rp {{ number_format($totalPembayaranBatal, 2, ',', '.') }}</p>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6">
+                    <h2 class="text-xl font-semibold mb-4">Total Pembayaran Minggu Ini Batal</h2>
+                    @foreach ($totalPembayaranMingguIniBatal as $paymentBatal)
+                        <p class="text-lg font-bold mb-2">Rp {{ number_format($paymentBatal, 2, ',', '.') }}</p>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6">
+                    <h2 class="text-xl font-semibold mb-4">Total Payments Bulan Ini Batal</h2>
+                    @foreach ($totalPembayaranBulanIniBatal as $paymentBatal)
+                        <p class="text-lg font-bold mb-2">Rp {{ number_format($paymentBatal, 2, ',', '.') }}</p>
+                    @endforeach
+                </div>
+            </div>
         </div>
     </div>
 </x-app-layout>

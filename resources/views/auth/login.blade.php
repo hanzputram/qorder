@@ -33,12 +33,12 @@
         </div>
 
         <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
+            {{-- @if (Route::has('password.request'))
                 <a class="text-sm text-black hover:text-gray-600 dark:hover:text-gray-100 rounded-md focus:outline-none"
                     href="{{ route('password.request') }}">
                     {{ __('Forgot your password?') }}
                 </a>
-            @endif
+            @endif --}}
             <a class="ml-2 underline text-sm text-black hover:text-gray-600 dark:hover:text-gray-100 rounded-md focus:outline-none"
                 href="{{ route('register') }}">
                 {{ __('Register') }}
